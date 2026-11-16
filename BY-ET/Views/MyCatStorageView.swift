@@ -1,0 +1,278 @@
+import SwiftUI
+
+struct MyCatStorageView: View {
+    @AppStorage("starCount") private var totalStars: Int = 0
+    @AppStorage("catTypeRaw") private var catTypeRaw: String = CatType.type4.rawValue
+    @AppStorage("materialProgress") private var materialProgress: Double = 0.3
+    @AppStorage("ownedItemIds") private var ownedItemsRaw: String = ""
+
+    @Binding var navPath: NavigationPath
+    @Environment(\.dismiss) private var dismiss
+    @State private var selectedCategory: ShopCategory = .food
+    @State private var applyTarget: ShopItem? = nil
+
+    private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
+
+    private var catImageName: String {
+        switch catType {
+        case .type1: return "MC_type1"
+        case .type2: return "MC_type2"
+        case .type3: return "MC_type3"
+        case .type4: return "MC_type4"
+        case .type5: return "MC_type5"
+        case .type6: return "MC_type6"
+        case .type7: return "MC_type7"
+        case .type8: return "MC_type8"
+        }
+    }
+
+    private var ownedItemIds: Set<String> {
+        Set(ownedItemsRaw.split(separator: ",").map(String.init).filter { !$0.isEmpty })
+    }
+
+    private var filteredItems: [ShopItem] {
+        ShopItem.samples.filter { ownedItemIds.contains($0.id) && $0.category == selectedCategory }
+    }
+
+    private func applyItem() {
+        materialProgress = min(materialProgress + 0.1, 1.0)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            topBar
+
+            infoRow
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
+
+            HStack {
+                AppButton(title: "상점", icon: "ic_shop", iconSize: 34, style: .pink, size: .medium) {
+                    navPath.removeLast()
+                    navPath.append(MyCatDestination.shop)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 12)
+
+            Spacer()
+
+            Image(catImageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 240, height: 240)
+
+            Spacer(minLength: 16)
+
+            bottomPanel
+        }
+        .background {
+            Image("MC_background")
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .overlay {
+            if let item = applyTarget {
+                CustomAlertOverlay(
+                    title: "\(item.name)을 적용할까요?",
+                    message: "\(item.name)을 적용하면\n체력 +10% 늘어나요!",
+                    primaryLabel: "적용할래요",
+                    primaryAction: {
+                        applyItem()
+                        applyTarget = nil
+                    },
+                    secondaryLabel: "안 할래요",
+                    secondaryAction: { applyTarget = nil }
+                )
+            }
+        }
+    }
+
+    // MARK: - Top Bar
+
+    private var topBar: some View {
+        ZStack {
+            Text("마이캣 보관함")
+                .font(.F_Navigation)
+                .foregroundStyle(Color("BK"))
+                .frame(maxWidth: .infinity, alignment: .center)
+
+            HStack {
+                Button { dismiss() } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color("BK"))
+                        .frame(width: 34, height: 34)
+                }
+                Spacer()
+                Button { } label: {
+                    Image("ic_setting")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 34, height: 34)
+                        .foregroundStyle(Color("G500"))
+                }
+            }
+        }
+        .padding(.horizontal, 25)
+        .padding(.top, 12)
+        .padding(.bottom, 20)
+    }
+
+    // MARK: - Info Row (별 개수 + 남은 체력)
+
+    private var infoRow: some View {
+        HStack(alignment: .top, spacing: 0) {
+            HStack(spacing: 8) {
+                Image("ic_star")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 40, height: 40)
+                    .foregroundStyle(Color("P400"))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("내가 모은 별")
+                        .font(.F_footnotemedium)
+                        .foregroundStyle(Color("G400"))
+                    Text("\(totalStars)개")
+                        .font(.F_Title)
+                        .foregroundStyle(Color("P400"))
+                }
+            }
+            .padding(.vertical, 9.5)
+            .padding(.leading, 12)
+            .padding(.trailing, 16)
+            .background(RoundedRectangle(cornerRadius: 12).fill(Color("W")))
+
+            Spacer()
+
+            VStack(alignment: .center, spacing: 6) {
+                HStack(spacing: 2) {
+                    Text("남은 체력")
+                        .font(.F_caption)
+                        .foregroundStyle(Color("BK"))
+                    Button { } label: {
+                        Image("ic_?")
+                    }
+                    Spacer()
+                    Text("\(Int(materialProgress * 100))%")
+                        .font(.F_Title)
+                        .foregroundStyle(Color("P400"))
+                }.frame(width: 170)
+
+                GeometryReader { _ in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color("P050"))
+                            .frame(width: 166, height: 12)
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color("P400"))
+                            .frame(width: max(166 * materialProgress, 0), height: 12)
+                    }
+                }.frame(width: 166, height: 12)
+            }
+            .frame(width: 194, height: 56)
+            .background(RoundedRectangle(cornerRadius: 12).fill(Color("W")))
+        }
+    }
+
+    // MARK: - Bottom Panel
+
+    private var bottomPanel: some View {
+        VStack(spacing: 0) {
+            categoryTabs
+            Divider()
+            itemGrid
+        }
+        .background(Color("W"))
+        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24))
+        .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: -2)
+    }
+
+    private var categoryTabs: some View {
+        HStack(spacing: 0) {
+            ForEach(ShopCategory.allCases, id: \.self) { category in
+                Button {
+                    selectedCategory = category
+                } label: {
+                    Image(category.iconName)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 24, height: 24)
+                        .foregroundStyle(selectedCategory == category ? Color("P400") : Color("G300"))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .overlay(
+                            Rectangle()
+                                .fill(selectedCategory == category ? Color("P400") : Color.clear)
+                                .frame(height: 2),
+                            alignment: .bottom
+                        )
+                }
+            }
+        }
+    }
+
+    private var itemGrid: some View {
+        ScrollView {
+            if filteredItems.isEmpty {
+                Text("구매한 아이템이 없어요")
+                    .font(.F_footnotemedium)
+                    .foregroundStyle(Color("G300"))
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 60)
+            } else {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3),
+                    spacing: 12
+                ) {
+                    ForEach(filteredItems) { item in
+                        StorageItemCell(item: item) {
+                            applyTarget = item
+                        }
+                    }
+                }
+                .padding(16)
+            }
+        }
+        .frame(height: 260)
+    }
+}
+
+// MARK: - StorageItemCell
+
+struct StorageItemCell: View {
+    let item: ShopItem
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            VStack(spacing: 6) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color("P050"))
+                    Image(item.imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(10)
+                }
+                .aspectRatio(1, contentMode: .fit)
+
+                Text(item.name)
+                    .font(.F_caption)
+                    .foregroundStyle(Color("BK"))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+        }
+    }
+}
+
+#Preview {
+    MyCatStorageView(navPath: .constant(NavigationPath()))
+}

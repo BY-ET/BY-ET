@@ -25,7 +25,7 @@ struct MainTabView: View {
                 HomeView()
                     .opacity(selectedTab == .home ? 1 : 0)
                     .allowsHitTesting(selectedTab == .home)
-                MyCatView()
+                MyCatView(isTabActive: selectedTab == .myCat)
                     .opacity(selectedTab == .myCat ? 1 : 0)
                     .allowsHitTesting(selectedTab == .myCat)
             }

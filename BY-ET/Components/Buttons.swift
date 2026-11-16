@@ -11,6 +11,7 @@ struct AppButton: View {
         case graysoft  // 6번 - 바탕 G200, 내용 G100
         case question  // 7번 - 바탕 W, 내용 BK
         case questionSelected // 8번 - 바탕 P200, stroke P400(weight 2), 내용 BK
+        case blue      // 9번 - 바탕 B300, 내용 W
     }
 
     enum Size {
@@ -110,6 +111,7 @@ struct AppButton: View {
         case .graysoft:   return Color("G200")
         case .question:   return Color("W")
         case .questionSelected: return Color("P200")
+        case .blue:       return Color("B300")
         }
     }
 
@@ -123,6 +125,7 @@ struct AppButton: View {
         case .graysoft:   return Color("G100")
         case .question:   return Color("BK")
         case .questionSelected: return Color("BK")
+        case .blue:       return Color("W")
         }
     }
 

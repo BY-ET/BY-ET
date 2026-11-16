@@ -1,0 +1,268 @@
+import SwiftUI
+
+struct ShopView: View {
+    @AppStorage("starCount") private var totalStars: Int = 0
+    @AppStorage("catTypeRaw") private var catTypeRaw: String = CatType.type4.rawValue
+    @AppStorage("ownedItemIds") private var ownedItemsRaw: String = ""
+
+    @Binding var navPath: NavigationPath
+    @Environment(\.dismiss) private var dismiss
+    @State private var selectedCategory: ShopCategory = .food
+    @State private var purchaseTarget: ShopItem? = nil
+    @State private var insufficientTarget: ShopItem? = nil
+
+    private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
+
+    private var catImageName: String {
+        switch catType {
+        case .type1: return "MC_type1"
+        case .type2: return "MC_type2"
+        case .type3: return "MC_type3"
+        case .type4: return "MC_type4"
+        case .type5: return "MC_type5"
+        case .type6: return "MC_type6"
+        case .type7: return "MC_type7"
+        case .type8: return "MC_type8"
+        }
+    }
+
+    private var ownedItemIds: Set<String> {
+        Set(ownedItemsRaw.split(separator: ",").map(String.init).filter { !$0.isEmpty })
+    }
+
+    private var filteredItems: [ShopItem] {
+        ShopItem.samples.filter { $0.category == selectedCategory }
+    }
+
+    private func purchase(_ item: ShopItem) {
+        totalStars -= item.starPrice
+        var ids = ownedItemIds
+        ids.insert(item.id)
+        ownedItemsRaw = ids.joined(separator: ",")
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            topBar
+
+            infoRow
+                .padding(.horizontal, 20)
+
+            Spacer()
+
+            Image(catImageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 240, height: 240)
+
+            Spacer(minLength: 16)
+
+            bottomPanel
+        }
+        .background {
+            Image("MC_background")
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .overlay {
+            if let item = purchaseTarget {
+                CustomAlertOverlay(
+                    title: "\(item.name)을 구매할까요?",
+                    message: "구매를 위해 ★ \(item.starPrice)개가 필요해요!",
+                    primaryLabel: "구매할래요",
+                    primaryAction: {
+                        purchase(item)
+                        purchaseTarget = nil
+                    },
+                    secondaryLabel: "안 할래요",
+                    secondaryAction: { purchaseTarget = nil }
+                )
+            } else if let item = insufficientTarget {
+                CustomAlertOverlay(
+                    title: "내가 모은 별이 부족해요!",
+                    message: "별을 더 모은 후\n구매를 다시 시도해 주세요!",
+                    primaryLabel: "확인",
+                    primaryAction: { insufficientTarget = nil }
+                )
+            }
+        }
+    }
+
+    // MARK: - Top Bar
+
+    private var topBar: some View {
+        ZStack {
+            Text("상점")
+                .font(.F_Navigation)
+                .foregroundStyle(Color("BK"))
+                .frame(maxWidth: .infinity, alignment: .center)
+
+            HStack {
+                Button { dismiss() } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color("BK"))
+                        .frame(width: 34, height: 34)
+                }
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 25)
+        .padding(.top, 12)
+        .padding(.bottom, 20)
+    }
+
+    // MARK: - Info Row (별 개수 + 보관함 버튼)
+
+    private var infoRow: some View {
+        HStack(spacing: 0) {
+            VStack(spacing: 12) {
+                HStack(spacing: 8) {
+                    Image("ic_star")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 40, height: 40)
+                        .foregroundStyle(Color("P400"))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("내가 모은 별")
+                            .font(.F_footnotemedium)
+                            .foregroundStyle(Color("G400"))
+                        Text("\(totalStars)개")
+                            .font(.F_Title)
+                            .foregroundStyle(Color("P400"))
+                    }
+                }
+                .padding(.vertical, 9.5)
+                .padding(.horizontal, 12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color("W")))
+
+                AppButton(title: "보관함", icon: "ic_storage", iconSize: 32, style: .blue, size: .medium) {
+                    navPath.removeLast()
+                    navPath.append(MyCatDestination.storage)
+                }
+            }
+            Spacer()
+        }
+    }
+
+    // MARK: - Bottom Panel
+
+    private var bottomPanel: some View {
+        VStack(spacing: 0) {
+            categoryTabs
+            Divider()
+            itemGrid
+        }
+        .background(Color("W"))
+        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24))
+        .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: -2)
+    }
+
+    private var categoryTabs: some View {
+        HStack(spacing: 0) {
+            ForEach(ShopCategory.allCases, id: \.self) { category in
+                Button {
+                    selectedCategory = category
+                } label: {
+                    Image(category.iconName)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 32, height: 32)
+                        .foregroundStyle(selectedCategory == category ? Color("P400") : Color("G300"))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .overlay(
+                            Rectangle()
+                                .fill(selectedCategory == category ? Color("P400") : Color.clear)
+                                .frame(height: 2),
+                            alignment: .bottom
+                        )
+                }
+            }
+        }
+    }
+
+    private var itemGrid: some View {
+        ScrollView {
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3),
+                spacing: 12
+            ) {
+                ForEach(filteredItems) { item in
+                    ShopItemCell(item: item, isOwned: ownedItemIds.contains(item.id)) {
+                        if totalStars >= item.starPrice {
+                            purchaseTarget = item
+                        } else {
+                            insufficientTarget = item
+                        }
+                    }
+                }
+            }
+            .padding(16)
+        }
+        .frame(height: 260)
+    }
+}
+
+// MARK: - ShopItemCell
+
+struct ShopItemCell: View {
+    let item: ShopItem
+    let isOwned: Bool
+    let onPurchase: () -> Void
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color("P050"))
+                Image(item.imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(10)
+            }
+            .aspectRatio(1, contentMode: .fit)
+
+            Text(item.name)
+                .font(.F_caption)
+                .foregroundStyle(Color("BK"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+
+            if isOwned {
+                Text("보유중")
+                    .font(.F_Btnmedium)
+                    .foregroundStyle(Color("W"))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(Color("G300"))
+                    .clipShape(Capsule())
+            } else {
+                Button(action: onPurchase) {
+                    HStack(spacing: 4) {
+                        Image("ic_star")
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 14, height: 14)
+                        Text("\(item.starPrice)개")
+                            .font(.F_Btnmedium)
+                    }
+                    .foregroundStyle(Color("W"))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(Color("P400"))
+                    .clipShape(Capsule())
+                }
+            }
+        }
+    }
+}
+
+#Preview {
+    ShopView(navPath: .constant(NavigationPath()))
+}
