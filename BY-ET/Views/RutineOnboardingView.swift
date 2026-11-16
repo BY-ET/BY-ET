@@ -32,51 +32,50 @@ struct RutineOnboardingView: View {
                         .padding(.leading, 40)
                     Spacer()
                 }
-                .padding(.top ,120)
+                .padding(.top ,100)
                 .padding(.bottom, 28)
 
-
-                    Group {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(guideLabels[step])
-                                .font(.F_Bodybtn)
+                Group {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(guideLabels[step])
+                            .font(.F_Bodybtn)
+                            .foregroundColor(Color("W"))
+                        
+                        Text(titleTexts[step])
+                            .font(.F_Bodyoption)
+                            .foregroundColor(.white)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        
+                        if step == 3 {
+                            Text("실수로 완료했다면 '되돌리기'를 눌러서 다시 진행할 수 있어요!")
+                                .font(.F_caption)
                                 .foregroundColor(Color("W"))
-
-                            Text(titleTexts[step])
+                        }
+                        
+                        HStack {
+                            Spacer()
+                            stepCard
+                            Spacer()
+                        }
+                        .padding(.top, 20)
+                        
+                        if step == 4 {
+                            Text("이번 주 습관 달성률 100%를 목표로\n힘차게 시작해 볼까요?")
                                 .font(.F_Bodyoption)
                                 .foregroundColor(.white)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-
-                            if step == 3 {
-                                Text("실수로 완료했다면 '되돌리기'를 눌러서 다시 진행할 수 있어요!")
-                                    .font(.F_caption)
-                                    .foregroundColor(Color("W"))
-                            }
-
-                            HStack {
-                                Spacer()
-                                stepCard
-                                Spacer()
-                            }
-                            .padding(.top, 40)
-
-                            if step == 4 {
-                                Text("이번 주 습관 달성률 100%를 목표로\n힘차게 시작해 볼까요?")
-                                    .font(.F_Bodyoption)
-                                    .foregroundColor(.white)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.top, 40)
-                            }
+                                .multilineTextAlignment(.center)
+                                .padding(.top, 40)
                         }
-                        .padding(.horizontal, 40)
                     }
+                    .padding(.horizontal, 40)
+                }
                     .id(step)
                     .transition(.asymmetric(
                         insertion: .move(edge: swipeForward ? .trailing : .leading),
                         removal: .move(edge: swipeForward ? .leading : .trailing)
                     ))
-                .padding(.bottom,40)
+                .padding(.bottom,10)
 
                 if step == 4 {
                     AppButton(
@@ -87,7 +86,6 @@ struct RutineOnboardingView: View {
                         onFinish()
                     }
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 40)
                 } else {
                     Button("건너뛰기") {
                         onFinish()
@@ -97,7 +95,6 @@ struct RutineOnboardingView: View {
                 }
                 Spacer()
             }
-            
             HStack (spacing: 0){
                 Button {
                     swipeForward = false
@@ -211,6 +208,7 @@ struct RutineOnboardingView: View {
             .resizable()
             .scaledToFill()
             .frame(width: 240,height: 392)
+            .clipped()
     }
 
     private var cardFrontView1: some View {
@@ -218,12 +216,14 @@ struct RutineOnboardingView: View {
             .resizable()
             .scaledToFill()
             .frame(width: 240,height: 392)
+            .clipped()
     }
     private var cardFrontView2: some View {
         Image("onboarding_card2")
             .resizable()
             .scaledToFill()
             .frame(width: 240,height: 392)
+            .clipped()
     }
 
     // MARK: - Step 4 Progress Card
