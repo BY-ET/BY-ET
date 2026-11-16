@@ -2,6 +2,7 @@ import SwiftUI
 
 enum AppScreen {
     case onboarding
+    case preTest
     case survey
     case home
 }
@@ -37,11 +38,17 @@ struct ContentView: View {
             switch currentScreen {
             case .onboarding:
                 OnboardingView(onStart: {
+                    currentScreen = .preTest
+                })
+            case .preTest:
+                PreTestView(onStart: {
                     // 새로운 플로우 시작 시 이전 목표 설정 기록·별·달성률 초기화
                     hasGoal = false
                     starCount = 0
                     weeklyProgress = 0
                     currentScreen = .survey
+                }, onBack: {
+                    currentScreen = .onboarding
                 })
             case .survey:
                 TestView(onClose: {
