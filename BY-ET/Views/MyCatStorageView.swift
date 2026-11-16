@@ -5,6 +5,7 @@ struct MyCatStorageView: View {
     @AppStorage("catTypeRaw") private var catTypeRaw: String = CatType.type4.rawValue
     @AppStorage("materialProgress") private var materialProgress: Double = 0.3
     @AppStorage("ownedItemIds") private var ownedItemsRaw: String = ""
+    @AppStorage("foodItemQuantities") private var foodQuantitiesRaw: String = "{}"
 
     @Binding var navPath: NavigationPath
     @Environment(\.dismiss) private var dismiss
@@ -30,12 +31,34 @@ struct MyCatStorageView: View {
         Set(ownedItemsRaw.split(separator: ",").map(String.init).filter { !$0.isEmpty })
     }
 
-    private var filteredItems: [ShopItem] {
-        ShopItem.samples.filter { ownedItemIds.contains($0.id) && $0.category == selectedCategory }
+    private var foodQuantities: [String: Int] {
+        (try? JSONDecoder().decode([String: Int].self, from: Data(foodQuantitiesRaw.utf8))) ?? [:]
     }
 
-    private func applyItem() {
+    private var filteredItems: [ShopItem] {
+        if selectedCategory == .food {
+            return ShopItem.samples
+                .filter { $0.category == .food && (foodQuantities[$0.id] ?? 0) > 0 }
+                .sorted { $0.starPrice < $1.starPrice }
+        }
+        return ShopItem.samples.filter { ownedItemIds.contains($0.id) && $0.category == selectedCategory }
+    }
+
+    private func applyItem(_ item: ShopItem) {
         materialProgress = min(materialProgress + 0.1, 1.0)
+        if item.category == .food {
+            var quantities = foodQuantities
+            let newQty = (quantities[item.id] ?? 0) - 1
+            if newQty <= 0 {
+                quantities.removeValue(forKey: item.id)
+            } else {
+                quantities[item.id] = newQty
+            }
+            if let data = try? JSONEncoder().encode(quantities),
+               let str = String(data: data, encoding: .utf8) {
+                foodQuantitiesRaw = str
+            }
+        }
     }
 
     var body: some View {
@@ -81,7 +104,7 @@ struct MyCatStorageView: View {
                     message: "\(item.name)을 적용하면\n체력 +10% 늘어나요!",
                     primaryLabel: "적용할래요",
                     primaryAction: {
-                        applyItem()
+                        applyItem(item)
                         applyTarget = nil
                     },
                     secondaryLabel: "안 할래요",
@@ -232,7 +255,10 @@ struct MyCatStorageView: View {
                     spacing: 12
                 ) {
                     ForEach(filteredItems) { item in
-                        StorageItemCell(item: item) {
+                        StorageItemCell(
+                            item: item,
+                            quantity: item.category == .food ? (foodQuantities[item.id] ?? 0) : nil
+                        ) {
                             applyTarget = item
                         }
                     }
@@ -248,20 +274,32 @@ struct MyCatStorageView: View {
 
 struct StorageItemCell: View {
     let item: ShopItem
+    var quantity: Int? = nil
     let onTap: () -> Void
 
     var body: some View {
         Button(action: onTap) {
             VStack(spacing: 6) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color("P050"))
-                    Image(item.imageName)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(10)
+                ZStack(alignment: .topTrailing) {
+                    ZStack {
+                        Image(item.imageName)
+                            .resizable()
+                            .scaledToFit()
+                            .padding(10)
+                    }
+                    .aspectRatio(1, contentMode: .fit)
+
+                    if let qty = quantity, qty > 0 {
+                        Text("×\(qty)")
+                            .font(.F_Btnmedium)
+                            .foregroundStyle(Color("W"))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color("P400"))
+                            .clipShape(Capsule())
+                            .offset(x: 4, y: -4)
+                    }
                 }
-                .aspectRatio(1, contentMode: .fit)
 
                 Text(item.name)
                     .font(.F_caption)

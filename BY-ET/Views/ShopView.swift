@@ -4,6 +4,7 @@ struct ShopView: View {
     @AppStorage("starCount") private var totalStars: Int = 0
     @AppStorage("catTypeRaw") private var catTypeRaw: String = CatType.type4.rawValue
     @AppStorage("ownedItemIds") private var ownedItemsRaw: String = ""
+    @AppStorage("foodItemQuantities") private var foodQuantitiesRaw: String = "{}"
 
     @Binding var navPath: NavigationPath
     @Environment(\.dismiss) private var dismiss
@@ -30,15 +31,30 @@ struct ShopView: View {
         Set(ownedItemsRaw.split(separator: ",").map(String.init).filter { !$0.isEmpty })
     }
 
+    private var foodQuantities: [String: Int] {
+        (try? JSONDecoder().decode([String: Int].self, from: Data(foodQuantitiesRaw.utf8))) ?? [:]
+    }
+
     private var filteredItems: [ShopItem] {
-        ShopItem.samples.filter { $0.category == selectedCategory }
+        ShopItem.samples
+            .filter { $0.category == selectedCategory }
+            .sorted { $0.starPrice < $1.starPrice }
     }
 
     private func purchase(_ item: ShopItem) {
         totalStars -= item.starPrice
-        var ids = ownedItemIds
-        ids.insert(item.id)
-        ownedItemsRaw = ids.joined(separator: ",")
+        if item.category == .food {
+            var quantities = foodQuantities
+            quantities[item.id, default: 0] += 1
+            if let data = try? JSONEncoder().encode(quantities),
+               let str = String(data: data, encoding: .utf8) {
+                foodQuantitiesRaw = str
+            }
+        } else {
+            var ids = ownedItemIds
+            ids.insert(item.id)
+            ownedItemsRaw = ids.joined(separator: ",")
+        }
     }
 
     var body: some View {
@@ -79,7 +95,7 @@ struct ShopView: View {
                     secondaryLabel: "안 할래요",
                     secondaryAction: { purchaseTarget = nil }
                 )
-            } else if let item = insufficientTarget {
+            } else if insufficientTarget != nil {
                 CustomAlertOverlay(
                     title: "내가 모은 별이 부족해요!",
                     message: "별을 더 모은 후\n구매를 다시 시도해 주세요!",
@@ -133,6 +149,15 @@ struct ShopView: View {
                         Text("\(totalStars)개")
                             .font(.F_Title)
                             .foregroundStyle(Color("P400"))
+                    }
+                    Button { totalStars += 5 } label: {
+                        Text("+5")
+                            .font(.F_Btnmedium)
+                            .foregroundStyle(Color("W"))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color("P400"))
+                            .clipShape(Capsule())
                     }
                 }
                 .padding(.vertical, 9.5)
@@ -193,7 +218,7 @@ struct ShopView: View {
                 spacing: 12
             ) {
                 ForEach(filteredItems) { item in
-                    ShopItemCell(item: item, isOwned: ownedItemIds.contains(item.id)) {
+                    ShopItemCell(item: item, isOwned: item.category != .food && ownedItemIds.contains(item.id)) {
                         if totalStars >= item.starPrice {
                             purchaseTarget = item
                         } else {
@@ -217,15 +242,10 @@ struct ShopItemCell: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color("P050"))
-                Image(item.imageName)
-                    .resizable()
-                    .scaledToFit()
-                    .padding(10)
-            }
-            .aspectRatio(1, contentMode: .fit)
+            Image(item.imageName)
+                .resizable()
+                .scaledToFit()
+                .aspectRatio(1, contentMode: .fit)
 
             Text(item.name)
                 .font(.F_caption)
