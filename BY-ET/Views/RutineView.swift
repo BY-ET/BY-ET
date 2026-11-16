@@ -84,15 +84,20 @@ struct RutineView: View {
         }
         .overlay {
             if showConfetti {
-                LottieView(animation: .named("goal_cat_v2"))
-                    .playing(loopMode: .playOnce)
-                    .resizable()
-                    .animationDidFinish { _ in
-                        showConfetti = false
-                    }
-                    .aspectRatio(3.0 / 2.0, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
-                    .allowsHitTesting(false)
+                ZStack{
+                    Color.black
+                        .opacity(0.6)
+                        .ignoresSafeArea()
+                    LottieView(animation: .named("goal_cat_v2"))
+                        .playing(loopMode: .playOnce)
+                        .resizable()
+                        .animationDidFinish { _ in
+                            showConfetti = false
+                        }
+                        .aspectRatio(3.0 / 2.0, contentMode: .fit)
+                        .frame(maxWidth: .infinity)
+                        .allowsHitTesting(false)
+                }
             }
         }
     }
