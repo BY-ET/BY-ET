@@ -143,6 +143,11 @@ enum HabitStore {
         save(records, key: logsKey)
     }
 
+    static func removeLog(code: String, dateID: String) {
+        let records = logs.filter { !($0.dateID == dateID && $0.code == code) }
+        save(records, key: logsKey)
+    }
+
     // 지나간 날의 배정 중 완료 기록이 없는 습관을 스킵으로 마감
     static func closeOutPendingDays(before dateID: String) {
         var records = logs

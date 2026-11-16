@@ -246,13 +246,17 @@ struct HabitCardView: View {
                             .frame(width: 120)
                     }
                 }
-            if !isCompleted{
+            if isCompleted {
+                revertButton
+                    .padding(.top, 12)
+                    .padding(.bottom,20)
+            } else {
                 completeButton
-                    .padding(.top,12)
+                    .padding(.top, 12)
+                    .padding(.bottom,20)
             }
-            Spacer()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: 300, maxHeight: 490)
         .background(Color("W"))
         .cornerRadius(Self.cornerRadius)
     }
@@ -262,6 +266,21 @@ struct HabitCardView: View {
             .resizable()
             .scaledToFit()
             .frame(width: 260, height: 260)
+            .opacity(isCompleted ? 0.2 : 1)
+    }
+
+    private var revertButton: some View {
+        Button("되돌리기") {
+            withAnimation(.spring(duration: 0.4)) {
+                isCompleted = false
+            }
+            starCount = max(0, starCount - 1)
+            revertWeeklyProgress()
+            HabitStore.removeLog(code: habit.code, dateID: HabitProgressStore.todayID())
+        }
+        .font(.F_Bodyregular)
+        .foregroundColor(Color("G300"))
+        .frame(height: 48)
     }
 
     private var completeButton: some View {
@@ -281,6 +300,16 @@ struct HabitCardView: View {
             NotificationScheduler.cancelNotifications(code: habit.code)
         }
         .disabled(isCompleted)
+    }
+
+    private func revertWeeklyProgress() {
+        weeklyCompletedCount = max(0, weeklyCompletedCount - 1)
+        weeklyProgress = Double(weeklyCompletedCount) / Double(HabitProgressStore.cardsPerWeek)
+
+        var dailyCounts = HabitProgressStore.parseDailyCounts(dailyCountsRaw)
+        let today = HabitProgressStore.todayIndex()
+        dailyCounts[today] = max(0, dailyCounts[today] - 1)
+        dailyCountsRaw = HabitProgressStore.encodeDailyCounts(dailyCounts)
     }
 
     // 이번 주 완료 개수를 1 올리고 주간/요일별 달성률 갱신 (주가 바뀌었으면 0부터 다시 시작)
@@ -307,6 +336,8 @@ struct HabitCardView: View {
                 Image("card_back")
                     .resizable()
                     .scaledToFill()
+                    .frame(width: 300,height: 490)
+                    .clipped()
             )
             .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
     }
