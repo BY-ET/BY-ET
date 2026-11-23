@@ -93,32 +93,37 @@ struct ShopView: View {
                 .ignoresSafeArea()
         }
         .toolbar(.hidden, for: .navigationBar)
-        .overlay {
-            if let item = purchaseTarget {
-                CustomAlertOverlay(
-                    title: "\(item.name)을 구매할까요?",
-                    message: "구매를 위해 ★ \(item.starPrice)개가 필요해요!",
-                    primaryLabel: "구매할래요",
-                    primaryAction: {
-                        purchase(item)
-                        purchaseTarget = nil
-                    },
-                    secondaryLabel: "안 할래요",
-                    secondaryAction: { purchaseTarget = nil }
-                )
-            } else if insufficientTarget != nil {
-                CustomAlertOverlay(
-                    title: "내가 모은 별이 부족해요!",
-                    message: "별을 더 모은 후\n구매를 다시 시도해 주세요!",
-                    primaryLabel: "확인",
-                    primaryAction: { insufficientTarget = nil }
-                )
+        .alert(
+            purchaseTarget.map { "\($0.name)을 구매할까요?" } ?? "",
+            isPresented: Binding(
+                get: { purchaseTarget != nil },
+                set: { if !$0 { purchaseTarget = nil } }
+            ),
+            presenting: purchaseTarget
+        ) { item in
+            Button("구매할래요") {
+                purchase(item)
+                purchaseTarget = nil
             }
+            Button("안 할래요", role: .cancel) { purchaseTarget = nil }
+        } message: { item in
+            Text("구매를 위해 ★ \(item.starPrice)개가 필요해요!")
         }
+        .alert(
+            "내가 모은 별이 부족해요!",
+            isPresented: Binding(
+                get: { insufficientTarget != nil },
+                set: { if !$0 { insufficientTarget = nil } }
+            )
+        ) {
+            Button("확인") { insufficientTarget = nil }
+        } message: {
+            Text("별을 더 모은 후\n구매를 다시 시도해 주세요!")
+        }
+
     }
 
     // MARK: - Top Bar
-
     private var topBar: some View {
         ZStack {
             Text("상점")

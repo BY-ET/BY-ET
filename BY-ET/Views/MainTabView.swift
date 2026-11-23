@@ -34,17 +34,11 @@ struct MainTabView: View {
             tabBar
         }
         .background(Color("P050"))
-        .overlay {
-            if showGoalAlert {
-                CustomAlertOverlay(
-                    title: "목표를 설정해주세요!",
-                    message: "목표를 설정해야 오늘의 습관 카드(🔥)를 확인할 수 있어요.",
-                    primaryLabel: "목표 설정하기",
-                    primaryAction: { showGoalAlert = false; isGoalSetting = true },
-                    secondaryLabel: "다음에 하기",
-                    secondaryAction: { showGoalAlert = false }
-                )
-            }
+        .alert("목표를 설정해주세요!", isPresented: $showGoalAlert) {
+            Button("목표 설정하기") { isGoalSetting = true }
+            Button("다음에 하기", role: .cancel) { }
+        } message: {
+            Text("목표를 설정해야 오늘의 습관 카드(🔥)를 확인할 수 있어요.")
         }
         .fullScreenCover(isPresented: $isGoalSetting) {
             GoalSettingView(

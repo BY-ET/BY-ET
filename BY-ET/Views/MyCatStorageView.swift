@@ -134,20 +134,21 @@ struct MyCatStorageView: View {
                 displayProgress = new
             }
         }
-        .overlay {
-            if let item = applyTarget {
-                CustomAlertOverlay(
-                    title: "\(item.name)을 적용할까요?",
-                    message: "\(item.name)을 적용하면\n체력 +\(hpGain(for: item))% 늘어나요!",
-                    primaryLabel: "적용할래요",
-                    primaryAction: {
-                        applyItem(item)
-                        applyTarget = nil
-                    },
-                    secondaryLabel: "안 할래요",
-                    secondaryAction: { applyTarget = nil }
-                )
+        .alert(
+            applyTarget.map { "\($0.name)을 적용할까요?" } ?? "",
+            isPresented: Binding(
+                get: { applyTarget != nil },
+                set: { if !$0 { applyTarget = nil } }
+            ),
+            presenting: applyTarget
+        ) { item in
+            Button("적용할래요") {
+                applyItem(item)
+                applyTarget = nil
             }
+            Button("안 할래요", role: .cancel) { applyTarget = nil }
+        } message: { item in
+            Text("\(item.name)을 적용하면\n체력 +\(hpGain(for: item))% 늘어나요!")
         }
     }
 
