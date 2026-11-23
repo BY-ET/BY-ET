@@ -37,6 +37,19 @@ struct RutineView: View {
                 .font(.F_Navigation)
                 .foregroundColor(Color("BK"))
                 .padding(.top, 12)
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .trailing) {
+                    Button {
+                        showOnboarding = true
+                    } label: {
+                        Image("ic_?pink")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 34, height: 34)
+                    }
+                    .padding(.trailing, 20)
+                    .padding(.top, 12)
+                }
 
             Text("진행할 습관 카드를 선택해 확인해 주세요")
                 .font(.F_Bodymedium)
