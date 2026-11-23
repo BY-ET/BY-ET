@@ -21,6 +21,8 @@ struct RutineView: View {
     @AppStorage("dailyCardStateDate") private var cardStateDate: String = ""
     @AppStorage("dailyFlipped") private var flippedRaw: String = "0,0,0"
     @AppStorage("dailyCompleted") private var completedRaw: String = "0,0,0"
+    // 오늘 카드별 별 지급 여부 (한 번 지급되면 되돌리기/재완료 시에도 추가 지급 안 함)
+    @AppStorage("dailyStarAwarded") private var starAwardedRaw: String = "0,0,0"
 
     @AppStorage("hasSeenRutineOnboarding") private var hasSeenRutineOnboarding: Bool = false
     @State private var showOnboarding = false
@@ -117,6 +119,7 @@ struct RutineView: View {
             cardStateDate = today
             flippedRaw = "0,0,0"
             completedRaw = "0,0,0"
+            starAwardedRaw = "0,0,0"
             habits = HabitRepository.todaysHabits()
             currentIndex = 0
         }
@@ -186,6 +189,8 @@ struct HabitCardView: View {
 
     // 습관 완료 1개당 별 1개 적립 (HomeView와 같은 키)
     @AppStorage("starCount") private var starCount: Int = 0
+    // 오늘 이 카드에 대해 별을 이미 지급했는지 여부
+    @AppStorage("dailyStarAwarded") private var starAwardedRaw: String = "0,0,0"
 
     // 이번 주 습관 달성률: 완료 개수 / 21 (하루 3개 * 7일), HomeView와 같은 키
     @AppStorage("weeklyProgress") private var weeklyProgress: Double = 0
@@ -274,7 +279,6 @@ struct HabitCardView: View {
             withAnimation(.spring(duration: 0.4)) {
                 isCompleted = false
             }
-            starCount = max(0, starCount - 1)
             revertWeeklyProgress()
             HabitStore.removeLog(code: habit.code, dateID: HabitProgressStore.todayID())
         }
@@ -292,7 +296,12 @@ struct HabitCardView: View {
             withAnimation(.spring(duration: 0.4)) {
                 isCompleted = true
             }
-            starCount += 1
+            var awarded = HabitProgressStore.parseFlags(starAwardedRaw)
+            if !awarded[habit.id] {
+                starCount += 1
+                awarded[habit.id] = true
+                starAwardedRaw = HabitProgressStore.encodeFlags(awarded)
+            }
             updateWeeklyProgress()
             // completion_logs에 완료 기록 (주차 전환 시 난이도 재계산의 근거)
             HabitStore.log(code: habit.code, dateID: HabitProgressStore.todayID(), status: .completed)

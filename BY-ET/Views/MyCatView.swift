@@ -3,26 +3,76 @@ import SwiftUI
 struct MyCatView: View {
     let isTabActive: Bool
 
+    @Environment(\.scenePhase) private var scenePhase
+
     @AppStorage("catTypeRaw") private var catTypeRaw: String = CatType.type4.rawValue
     @AppStorage("starCount") private var totalStars: Int = 0
     @AppStorage("materialProgress") private var materialProgress: Double = 0.3
+    @AppStorage("lastHPDecayDate") private var lastHPDecayDate: String = ""
 
     @State private var navPath = NavigationPath()
 
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
     private var catContent: CatTypeContent { CatTypeRepository.content(for: catType) }
 
-    private var myCatImageName: String {
-        switch catType {
-        case .type1: return "MC_type1"
-        case .type2: return "MC_type2"
-        case .type3: return "MC_type3"
-        case .type4: return "MC_type4"
-        case .type5: return "MC_type5"
-        case .type6: return "MC_type6"
-        case .type7: return "MC_type7"
-        case .type8: return "MC_type8"
+    private var dailyHPDecay: Double {
+        switch HabitStore.profile?.totalWeeks ?? 4 {
+        case 2:  return 0.03
+        case 6:  return 0.015
+        default: return 0.02
         }
+    }
+
+    private func applyDailyDecay() {
+        let today = HabitProgressStore.todayID()
+        guard lastHPDecayDate != today else { return }
+        guard !lastHPDecayDate.isEmpty else {
+            lastHPDecayDate = today
+            return
+        }
+        let parse: (String) -> Date? = { id in
+            let p = id.split(separator: "-").compactMap { Int($0) }
+            guard p.count == 3 else { return nil }
+            return Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
+        }
+        guard let last = parse(lastHPDecayDate), let now = parse(today) else {
+            lastHPDecayDate = today
+            return
+        }
+        let days = Calendar.current.dateComponents([.day], from: last, to: now).day ?? 0
+        if days > 0 {
+            materialProgress = max(materialProgress - dailyHPDecay * Double(days), 0)
+            lastHPDecayDate = today
+        }
+    }
+
+    private var progressColor: Color {
+        if materialProgress <= 0.30 { Color("B300") }
+        else if materialProgress <= 0.60 { Color("P300") }
+        else { Color("P400") }
+    }
+
+    private var myCatImageName: String {
+        let label: Int
+        switch catType {
+        case .type1: label = 1
+        case .type2: label = 2
+        case .type3: label = 3
+        case .type4: label = 4
+        case .type5: label = 5
+        case .type6: label = 6
+        case .type7: label = 7
+        case .type8: label = 8
+        }
+        let bodyType: String
+        if materialProgress <= 0.30 {
+            bodyType = "Overweight"
+        } else if materialProgress <= 0.60 {
+            bodyType = "Default"
+        } else {
+            bodyType = "Healthy"
+        }
+        return "label=\(label), type=\(bodyType)"
     }
 
     var body: some View {
@@ -82,7 +132,7 @@ struct MyCatView: View {
                         // 재료 진행률
                         VStack(alignment: .center, spacing: 6) {
                             HStack(spacing: 2) {
-                                Text("남은 체력")
+                                Text("HP")
                                     .font(.F_caption)
                                     .foregroundStyle(Color("BK"))
                                 Button{
@@ -93,17 +143,17 @@ struct MyCatView: View {
                                 Spacer()
                                 Text("\(Int(materialProgress * 100))%")
                                     .font(.F_Title)
-                                    .foregroundStyle(Color("P400"))
+                                    .foregroundStyle(progressColor)
                             }.frame(width: 170)
                             
-                            GeometryReader { geo in
+                            GeometryReader { _ in
                                 ZStack(alignment: .leading) {
                                     RoundedRectangle(cornerRadius: 10)
                                         .fill(Color("P050"))
                                         .frame(width: 166, height: 12)
                                     RoundedRectangle(cornerRadius: 10)
-                                        .fill(Color("P400"))
-                                        .frame(width: 30, height: 12)
+                                        .fill(progressColor)
+                                        .frame(width: max(166 * materialProgress, 0), height: 12)
                                 }
                             }.frame(width: 166, height: 12)
                         }
@@ -123,6 +173,11 @@ struct MyCatView: View {
                         {
                             navPath.append(MyCatDestination.shop)
                         }
+                        Button("HP 0%") {
+                            materialProgress = 0
+                        }
+                        .font(.F_Bodyregular)
+                        .foregroundStyle(Color("G400"))
                         Spacer()
                     }
                 }
@@ -156,6 +211,10 @@ struct MyCatView: View {
                 case .shop:    ShopView(navPath: $navPath)
                 case .storage: MyCatStorageView(navPath: $navPath)
                 }
+            }
+            .onAppear { applyDailyDecay() }
+            .onChange(of: scenePhase) {
+                if scenePhase == .active { applyDailyDecay() }
             }
             .onChange(of: isTabActive) { _, active in
                 if !active { navPath = NavigationPath() }

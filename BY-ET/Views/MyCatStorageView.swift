@@ -11,20 +11,49 @@ struct MyCatStorageView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedCategory: ShopCategory = .food
     @State private var applyTarget: ShopItem? = nil
+    @State private var displayProgress: Double = 0
 
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
 
-    private var catImageName: String {
-        switch catType {
-        case .type1: return "MC_type1"
-        case .type2: return "MC_type2"
-        case .type3: return "MC_type3"
-        case .type4: return "MC_type4"
-        case .type5: return "MC_type5"
-        case .type6: return "MC_type6"
-        case .type7: return "MC_type7"
-        case .type8: return "MC_type8"
+    private var foodHPMultiplier: Double {
+        switch HabitStore.profile?.totalWeeks ?? 4 {
+        case 2:  return 6.0
+        case 6:  return 2.0
+        default: return 3.5
         }
+    }
+
+    private func hpGain(for item: ShopItem) -> Int {
+        Int((Double(item.starPrice) * foodHPMultiplier).rounded())
+    }
+
+    private var progressColor: Color {
+        if materialProgress <= 0.30 { Color("B300") }
+        else if materialProgress <= 0.60 { Color("P300") }
+        else { Color("P400") }
+    }
+
+    private var catImageName: String {
+        let label: Int
+        switch catType {
+        case .type1: label = 1
+        case .type2: label = 2
+        case .type3: label = 3
+        case .type4: label = 4
+        case .type5: label = 5
+        case .type6: label = 6
+        case .type7: label = 7
+        case .type8: label = 8
+        }
+        let bodyType: String
+        if displayProgress <= 0.30 {
+            bodyType = "Overweight"
+        } else if displayProgress <= 0.60 {
+            bodyType = "Default"
+        } else {
+            bodyType = "Healthy"
+        }
+        return "label=\(label), type=\(bodyType)"
     }
 
     private var ownedItemIds: Set<String> {
@@ -45,7 +74,7 @@ struct MyCatStorageView: View {
     }
 
     private func applyItem(_ item: ShopItem) {
-        materialProgress = min(materialProgress + 0.1, 1.0)
+        materialProgress = min(materialProgress + Double(item.starPrice) * foodHPMultiplier / 100.0, 1.0)
         if item.category == .food {
             var quantities = foodQuantities
             let newQty = (quantities[item.id] ?? 0) - 1
@@ -85,6 +114,8 @@ struct MyCatStorageView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 240, height: 240)
+                .id(catImageName)
+                .transition(.opacity)
 
             Spacer(minLength: 16)
 
@@ -97,11 +128,17 @@ struct MyCatStorageView: View {
                 .ignoresSafeArea()
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear { displayProgress = materialProgress }
+        .onChange(of: materialProgress) { _, new in
+            withAnimation(.easeOut(duration: 1.0)) {
+                displayProgress = new
+            }
+        }
         .overlay {
             if let item = applyTarget {
                 CustomAlertOverlay(
                     title: "\(item.name)을 적용할까요?",
-                    message: "\(item.name)을 적용하면\n체력 +10% 늘어나요!",
+                    message: "\(item.name)을 적용하면\n체력 +\(hpGain(for: item))% 늘어나요!",
                     primaryLabel: "적용할래요",
                     primaryAction: {
                         applyItem(item)
@@ -175,16 +212,17 @@ struct MyCatStorageView: View {
 
             VStack(alignment: .center, spacing: 6) {
                 HStack(spacing: 2) {
-                    Text("남은 체력")
+                    Text("HP")
                         .font(.F_caption)
                         .foregroundStyle(Color("BK"))
                     Button { } label: {
                         Image("ic_?")
                     }
                     Spacer()
-                    Text("\(Int(materialProgress * 100))%")
+                    Text("\(Int(displayProgress * 100))%")
                         .font(.F_Title)
-                        .foregroundStyle(Color("P400"))
+                        .foregroundStyle(progressColor)
+                        .contentTransition(.numericText())
                 }.frame(width: 170)
 
                 GeometryReader { _ in
@@ -193,8 +231,8 @@ struct MyCatStorageView: View {
                             .fill(Color("P050"))
                             .frame(width: 166, height: 12)
                         RoundedRectangle(cornerRadius: 10)
-                            .fill(Color("P400"))
-                            .frame(width: max(166 * materialProgress, 0), height: 12)
+                            .fill(progressColor)
+                            .frame(width: max(166 * displayProgress, 0), height: 12)
                     }
                 }.frame(width: 166, height: 12)
             }

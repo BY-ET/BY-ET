@@ -3,6 +3,7 @@ import SwiftUI
 struct ShopView: View {
     @AppStorage("starCount") private var totalStars: Int = 0
     @AppStorage("catTypeRaw") private var catTypeRaw: String = CatType.type4.rawValue
+    @AppStorage("materialProgress") private var materialProgress: Double = 0.3
     @AppStorage("ownedItemIds") private var ownedItemsRaw: String = ""
     @AppStorage("foodItemQuantities") private var foodQuantitiesRaw: String = "{}"
 
@@ -15,16 +16,26 @@ struct ShopView: View {
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
 
     private var catImageName: String {
+        let label: Int
         switch catType {
-        case .type1: return "MC_type1"
-        case .type2: return "MC_type2"
-        case .type3: return "MC_type3"
-        case .type4: return "MC_type4"
-        case .type5: return "MC_type5"
-        case .type6: return "MC_type6"
-        case .type7: return "MC_type7"
-        case .type8: return "MC_type8"
+        case .type1: label = 1
+        case .type2: label = 2
+        case .type3: label = 3
+        case .type4: label = 4
+        case .type5: label = 5
+        case .type6: label = 6
+        case .type7: label = 7
+        case .type8: label = 8
         }
+        let bodyType: String
+        if materialProgress <= 0.30 {
+            bodyType = "Overweight"
+        } else if materialProgress <= 0.60 {
+            bodyType = "Default"
+        } else {
+            bodyType = "Healthy"
+        }
+        return "label=\(label), type=\(bodyType)"
     }
 
     private var ownedItemIds: Set<String> {
