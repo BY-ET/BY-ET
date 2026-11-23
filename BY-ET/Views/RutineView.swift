@@ -49,6 +49,11 @@ struct RutineView: View {
             habitCardPager
                 .padding(.top, 20)
 
+            Button("로띠 테스트") {
+                showConfetti = true
+            }
+            .padding(.bottom, 16)
+
             Spacer(minLength: 16)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -98,6 +103,7 @@ struct RutineView: View {
                         }
                         .aspectRatio(3.0 / 2.0, contentMode: .fit)
                         .frame(maxWidth: .infinity)
+                        .scaleEffect(1.5)
                         .allowsHitTesting(false)
                 }
             }
