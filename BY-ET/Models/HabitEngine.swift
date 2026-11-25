@@ -25,7 +25,7 @@ enum HabitEngine {
     // 오늘의 습관 3개 (운동/식단/환경 각 1개).
     // 같은 날 다시 부르면 저장된 배정을 그대로 반환하고,
     // 새 날짜면 어제까지의 미완료 습관을 스킵으로 마감한 뒤 새로 선택해 저장한다.
-    static func todaysHabits(for date: Date = .now) -> [Habit] {
+    static func todaysHabits(for date: Date = AppClock.now) -> [Habit] {
         let dateID = HabitProgressStore.todayID(for: date)
         if let saved = HabitStore.assignment(for: dateID) {
             return makeCards(codes: saved.codes)

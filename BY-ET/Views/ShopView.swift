@@ -166,15 +166,15 @@ struct ShopView: View {
                             .font(.F_Title)
                             .foregroundStyle(Color("P400"))
                     }
-                    Button { totalStars += 5 } label: {
-                        Text("+5")
-                            .font(.F_Btnmedium)
-                            .foregroundStyle(Color("W"))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color("P400"))
-                            .clipShape(Capsule())
-                    }
+                    // Button { totalStars += 5 } label: {
+                    //     Text("+5")
+                    //         .font(.F_Btnmedium)
+                    //         .foregroundStyle(Color("W"))
+                    //         .padding(.horizontal, 8)
+                    //         .padding(.vertical, 4)
+                    //         .background(Color("P400"))
+                    //         .clipShape(Capsule())
+                    // }
                 }
                 .padding(.vertical, 9.5)
                 .padding(.horizontal, 12)

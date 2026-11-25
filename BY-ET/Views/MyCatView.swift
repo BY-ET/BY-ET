@@ -173,11 +173,11 @@ struct MyCatView: View {
                         {
                             navPath.append(MyCatDestination.shop)
                         }
-                        Button("HP 0%") {
-                            materialProgress = 0
-                        }
-                        .font(.F_Bodyregular)
-                        .foregroundStyle(Color("G400"))
+                        // Button("HP 0%") {
+                        //     materialProgress = 0
+                        // }
+                        // .font(.F_Bodyregular)
+                        // .foregroundStyle(Color("G400"))
                         Spacer()
                     }
                 }

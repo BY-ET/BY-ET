@@ -62,10 +62,10 @@ struct RutineView: View {
             habitCardPager
                 .padding(.top, 20)
 
-            Button("로띠 테스트") {
-                showConfetti = true
-            }
-            .padding(.bottom, 16)
+            // Button("로띠 테스트") {
+            //     showConfetti = true
+            // }
+            // .padding(.bottom, 16)
 
             Spacer(minLength: 16)
         }
