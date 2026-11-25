@@ -33,7 +33,7 @@ struct RutineOnboardingView: View {
                     Spacer()
                 }
                 .padding(.top ,100)
-                .padding(.bottom, 28)
+                .padding(.bottom, 24)
 
                 Group {
                     VStack(alignment: .leading, spacing: 8) {
@@ -58,14 +58,14 @@ struct RutineOnboardingView: View {
                             stepCard
                             Spacer()
                         }
-                        .padding(.top, 20)
+                        .padding(.top, 16)
                         
                         if step == 4 {
                             Text("이번 주 습관 달성률 100%를 목표로\n힘차게 시작해 볼까요?")
                                 .font(.F_Bodyoption)
                                 .foregroundColor(.white)
                                 .multilineTextAlignment(.center)
-                                .padding(.top, 40)
+                                .padding(.top, 16)
                         }
                     }
                     .padding(.horizontal, 40)
@@ -75,7 +75,7 @@ struct RutineOnboardingView: View {
                         insertion: .move(edge: swipeForward ? .trailing : .leading),
                         removal: .move(edge: swipeForward ? .leading : .trailing)
                     ))
-                .padding(.bottom,10)
+                .padding(.bottom,24)
 
                 if step == 4 {
                     AppButton(
