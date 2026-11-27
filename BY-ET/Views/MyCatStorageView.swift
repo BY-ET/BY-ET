@@ -12,6 +12,9 @@ struct MyCatStorageView: View {
     @State private var selectedCategory: ShopCategory = .food
     @State private var applyTarget: ShopItem? = nil
     @State private var displayProgress: Double = 0
+    @State private var showFedAlert: Bool = false
+    @State private var showHPInfo: Bool = false
+    private let useHPTooltip = true  // true: 작은 팝업, false: 전체 알림창
 
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
 
@@ -135,7 +138,7 @@ struct MyCatStorageView: View {
             }
         }
         .alert(
-            applyTarget.map { "\($0.name)을 적용할까요?" } ?? "",
+            applyTarget.map { "\($0.name)을(를) 마이캣에게 먹일까요?" } ?? "",
             isPresented: Binding(
                 get: { applyTarget != nil },
                 set: { if !$0 { applyTarget = nil } }
@@ -145,10 +148,24 @@ struct MyCatStorageView: View {
             Button("적용할래요") {
                 applyItem(item)
                 applyTarget = nil
+                showFedAlert = true
             }
             Button("안 할래요", role: .cancel) { applyTarget = nil }
         } message: { item in
-            Text("\(item.name)을 적용하면\n체력 +\(hpGain(for: item))% 늘어나요!")
+            Text("\(item.name)을(를) 먹이면 HP가 \(hpGain(for: item))% 늘어나요!")
+        }
+        .alert("HP란?", isPresented: Binding(
+            get: { showHPInfo && !useHPTooltip },
+            set: { if !$0 { showHPInfo = false } }
+        )) {
+            Button("확인", role: .cancel) {}
+        } message: {
+            Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
+        }
+        .alert("와! 너무 맛있게 먹었어요!", isPresented: $showFedAlert) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text("마이켓이 이전보다 건강해졌어요!")
         }
     }
 
@@ -216,7 +233,7 @@ struct MyCatStorageView: View {
                     Text("HP")
                         .font(.F_caption)
                         .foregroundStyle(Color("BK"))
-                    Button { } label: {
+                    Button { showHPInfo.toggle() } label: {
                         Image("ic_?")
                     }
                     Spacer()
@@ -239,6 +256,22 @@ struct MyCatStorageView: View {
             }
             .frame(width: 194, height: 56)
             .background(RoundedRectangle(cornerRadius: 12).fill(Color("W")))
+            .overlay(alignment: .topLeading) {
+                if showHPInfo && useHPTooltip {
+                    Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
+                        .font(.F_caption)
+                        .foregroundStyle(Color("BK"))
+                        .multilineTextAlignment(.leading)
+                        .padding(10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(Color("W"))
+                                .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
+                        )
+                        .fixedSize()
+                        .offset(x: 0, y: 60)
+                }
+            }
         }
     }
 

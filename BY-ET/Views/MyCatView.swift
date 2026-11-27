@@ -11,6 +11,8 @@ struct MyCatView: View {
     @AppStorage("lastHPDecayDate") private var lastHPDecayDate: String = ""
 
     @State private var navPath = NavigationPath()
+    @State private var showHPInfo = false
+    private let useHPTooltip = false  // true: 작은 팝업, false: 전체 알림창
 
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
     private var catContent: CatTypeContent { CatTypeRepository.content(for: catType) }
@@ -136,7 +138,7 @@ struct MyCatView: View {
                                     .font(.F_caption)
                                     .foregroundStyle(Color("BK"))
                                 Button{
-                                    
+                                    showHPInfo.toggle()
                                 } label: {
                                     Image("ic_?")
                                 }
@@ -162,6 +164,22 @@ struct MyCatView: View {
                             RoundedRectangle(cornerRadius: 12)
                                 .fill(Color("W"))
                         )
+                        .overlay(alignment: .topLeading) {
+                            if showHPInfo && useHPTooltip {
+                                Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
+                                    .font(.F_caption)
+                                    .foregroundStyle(Color("BK"))
+                                    .multilineTextAlignment(.leading)
+                                    .padding(10)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(Color("W"))
+                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
+                                    )
+                                    .fixedSize()
+                                    .offset(x: 0, y: 60)
+                            }
+                        }
                     }
                     HStack{
                         AppButton(
@@ -211,6 +229,14 @@ struct MyCatView: View {
                 case .shop:    ShopView(navPath: $navPath)
                 case .storage: MyCatStorageView(navPath: $navPath)
                 }
+            }
+            .alert("HP란?", isPresented: Binding(
+                get: { showHPInfo && !useHPTooltip },
+                set: { if !$0 { showHPInfo = false } }
+            )) {
+                Button("확인", role: .cancel) {}
+            } message: {
+                Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
             }
             .onAppear { applyDailyDecay() }
             .onChange(of: scenePhase) {

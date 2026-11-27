@@ -12,6 +12,7 @@ struct ShopView: View {
     @State private var selectedCategory: ShopCategory = .food
     @State private var purchaseTarget: ShopItem? = nil
     @State private var insufficientTarget: ShopItem? = nil
+    @State private var showPurchasedAlert: Bool = false
 
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
 
@@ -104,10 +105,16 @@ struct ShopView: View {
             Button("구매할래요") {
                 purchase(item)
                 purchaseTarget = nil
+                showPurchasedAlert = true
             }
             Button("안 할래요", role: .cancel) { purchaseTarget = nil }
         } message: { item in
             Text("구매를 위해 ★ \(item.starPrice)개가 필요해요!")
+        }
+        .alert("구매를 완료했어요!", isPresented: $showPurchasedAlert) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text("보관함에서 구매한 아이템을 마이캣에게 적용해 보세요!")
         }
         .alert(
             "내가 모은 별이 부족해요!",
