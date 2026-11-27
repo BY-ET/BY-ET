@@ -79,171 +79,181 @@ struct MyCatView: View {
 
     var body: some View {
         NavigationStack(path: $navPath) {
-            VStack(spacing: 0) {
-                // 상단 바
-                ZStack {
-                    Text("마이캣")
-                        .font(.F_Navigation)
-                        .foregroundStyle(Color("BK"))
-                        .frame(maxWidth: .infinity, alignment: .center)
-                    
-                    HStack {
-                        Spacer()
-                        Button {
-                        } label: {
-                            Image("ic_setting")
-                                .renderingMode(.template)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 34, height: 34)
-                                .foregroundStyle(Color("G500"))
-                        }
+            ZStack{
+                GeometryReader { proxy in
+                        Image("item_background1")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(
+                                width: proxy.size.width,
+                                height: proxy.size.height
+                            )
+                            .clipped()
+//                            .offset(y: 40)
                     }
-                }
-                .padding(.horizontal, 25)
-                .padding(.top, 12)
-                .padding(.bottom, 20)
-                
-                // 별 & 재료 진행률
-                VStack(spacing: 12){
-                    HStack(alignment: .top, spacing: 0) {
-                        HStack(spacing: 8) {
-                            Image("ic_star")
-                                .renderingMode(.template)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 40, height: 40)
-                                .foregroundStyle(Color("P400"))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("내가 모은 별")
-                                    .font(.F_footnotemedium)
-                                    .foregroundStyle(Color("G400"))
-                                Text("\(totalStars)개")
-                                    .font(.F_Title)
-                                    .foregroundStyle(Color("P400"))
-                            }
-                        }
-                        .padding(.vertical,9.5)
-                        .padding(.leading,12)
-                        .padding(.trailing,16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Color("W"))
-                        )
-                        Spacer()
-                        // 재료 진행률
-                        VStack(alignment: .center, spacing: 6) {
-                            HStack(spacing: 2) {
-                                Text("HP")
-                                    .font(.F_caption)
-                                    .foregroundStyle(Color("BK"))
-                                Button{
-                                    showHPInfo.toggle()
-                                } label: {
-                                    Image("ic_?")
-                                }
-                                Spacer()
-                                Text("\(Int(materialProgress * 100))%")
-                                    .font(.F_Title)
-                                    .foregroundStyle(progressColor)
-                            }.frame(width: 170)
-                            
-                            GeometryReader { _ in
-                                ZStack(alignment: .leading) {
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .fill(Color("P050"))
-                                        .frame(width: 166, height: 12)
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .fill(progressColor)
-                                        .frame(width: max(166 * materialProgress, 0), height: 12)
-                                }
-                            }.frame(width: 166, height: 12)
-                        }
-                        .frame(width: 194, height: 56)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Color("W"))
-                        )
-                        .overlay(alignment: .topLeading) {
-                            if showHPInfo && useHPTooltip {
-                                Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
-                                    .font(.F_caption)
-                                    .foregroundStyle(Color("BK"))
-                                    .multilineTextAlignment(.leading)
-                                    .padding(10)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .fill(Color("W"))
-                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
-                                    )
-                                    .fixedSize()
-                                    .offset(x: 0, y: 60)
-                            }
-                        }
-                    }
-                    HStack{
-                        AppButton(
-                            title: "상점",
-                            icon: "ic_shop",
-                            iconSize: 34,
-                            style: .pink,
-                            size: .medium)
-                        {
-                            navPath.append(MyCatDestination.shop)
-                        }
-                        // Button("HP 0%") {
-                        //     materialProgress = 0
-                        // }
-                        // .font(.F_Bodyregular)
-                        // .foregroundStyle(Color("G400"))
-                        Spacer()
-                    }
-                }
-                .padding(.horizontal, 20)
-                Spacer()
-                
-                Image(myCatImageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 280, height: 280)
-                
-                Spacer()
-                
-                AppButton(
-                    title: "마이캣 보관함 가기",
-                    style: .pink,
-                    size: .large
-                ) {
-                    navPath.append(MyCatDestination.storage)
-                }.padding(20)
-            }
-            .background {
-                Image("MC_background")
-                    .resizable()
-                    .scaledToFill()
                     .ignoresSafeArea()
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: MyCatDestination.self) { dest in
-                switch dest {
-                case .shop:    ShopView(navPath: $navPath)
-                case .storage: MyCatStorageView(navPath: $navPath)
+
+                VStack(spacing: 0) {
+                    // 상단 바
+                    ZStack {
+                        Text("마이캣")
+                            .font(.F_Navigation)
+                            .foregroundStyle(Color("BK"))
+                            .frame(maxWidth: .infinity, alignment: .center)
+                        
+                        HStack {
+                            Spacer()
+                            Button {
+                            } label: {
+                                Image("ic_setting")
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 34, height: 34)
+                                    .foregroundStyle(Color("G500"))
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 25)
+                    .padding(.top, 12)
+                    .padding(.bottom, 20)
+                    
+                    // 별 & 재료 진행률
+                    VStack(spacing: 9){
+                        HStack(alignment: .top, spacing: 0) {
+                            HStack(spacing: 8) {
+                                Image("ic_star")
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 40, height: 40)
+                                    .foregroundStyle(Color("P400"))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("내가 모은 별")
+                                        .font(.F_footnotemedium)
+                                        .foregroundStyle(Color("G400"))
+                                    Text("\(totalStars)개")
+                                        .font(.F_Title)
+                                        .foregroundStyle(Color("P400"))
+                                }
+                            }
+                            .padding(.vertical,9.5)
+                            .padding(.leading,12)
+                            .padding(.trailing,16)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color("W"))
+                            )
+                            Spacer()
+                            // 재료 진행률
+                            VStack(alignment: .center, spacing: 6) {
+                                HStack(spacing: 2) {
+                                    Text("HP")
+                                        .font(.F_caption)
+                                        .foregroundStyle(Color("BK"))
+                                    Button{
+                                        showHPInfo.toggle()
+                                    } label: {
+                                        Image("ic_?")
+                                    }
+                                    Spacer()
+                                    Text("\(Int(materialProgress * 100))%")
+                                        .font(.F_Title)
+                                        .foregroundStyle(progressColor)
+                                }.frame(width: 170)
+                                
+                                GeometryReader { _ in
+                                    ZStack(alignment: .leading) {
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(Color("P050"))
+                                            .frame(width: 166, height: 12)
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(progressColor)
+                                            .frame(width: max(166 * materialProgress, 0), height: 12)
+                                    }
+                                }.frame(width: 166, height: 12)
+                            }
+                            .frame(width: 194, height: 56)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color("W"))
+                            )
+                            .overlay(alignment: .topLeading) {
+                                if showHPInfo && useHPTooltip {
+                                    Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
+                                        .font(.F_caption)
+                                        .foregroundStyle(Color("BK"))
+                                        .multilineTextAlignment(.leading)
+                                        .padding(10)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .fill(Color("W"))
+                                                .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
+                                        )
+                                        .fixedSize()
+                                        .offset(x: 0, y: 60)
+                                }
+                            }
+                        }
+                        HStack{
+                            AppButton(
+                                title: "상점",
+                                icon: "ic_shop",
+                                iconSize: 34,
+                                style: .pink,
+                                size: .medium)
+                            {
+                                navPath.append(MyCatDestination.shop)
+                            }
+                            // Button("HP 0%") {
+                            //     materialProgress = 0
+                            // }
+                            // .font(.F_Bodyregular)
+                            // .foregroundStyle(Color("G400"))
+                            Spacer()
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 40)
+                    
+                    Image(myCatImageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 280, height: 280)
+                    
+                    Spacer()
+                    
+                    AppButton(
+                        title: "마이캣 보관함 가기",
+                        style: .pink,
+                        size: .large
+                    ) {
+                        navPath.append(MyCatDestination.storage)
+                    }.padding(20)
                 }
-            }
-            .alert("HP란?", isPresented: Binding(
-                get: { showHPInfo && !useHPTooltip },
-                set: { if !$0 { showHPInfo = false } }
-            )) {
-                Button("확인", role: .cancel) {}
-            } message: {
-                Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
-            }
-            .onAppear { applyDailyDecay() }
-            .onChange(of: scenePhase) {
-                if scenePhase == .active { applyDailyDecay() }
-            }
-            .onChange(of: isTabActive) { _, active in
-                if !active { navPath = NavigationPath() }
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: MyCatDestination.self) { dest in
+                    switch dest {
+                    case .shop:    ShopView(navPath: $navPath)
+                    case .storage: MyCatStorageView(navPath: $navPath)
+                    }
+                }
+                .alert("HP란?", isPresented: Binding(
+                    get: { showHPInfo && !useHPTooltip },
+                    set: { if !$0 { showHPInfo = false } }
+                )) {
+                    Button("확인", role: .cancel) {}
+                } message: {
+                    Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
+                }
+                .onAppear { applyDailyDecay() }
+                .onChange(of: scenePhase) {
+                    if scenePhase == .active { applyDailyDecay() }
+                }
+                .onChange(of: isTabActive) { _, active in
+                    if !active { navPath = NavigationPath() }
+                }
+                
             }
         }
     }

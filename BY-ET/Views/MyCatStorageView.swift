@@ -94,78 +94,83 @@ struct MyCatStorageView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
-
-            infoRow
+        ZStack{
+            GeometryReader { proxy in
+                Image("item_background1")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(
+                        width: proxy.size.width,
+                        height: proxy.size.height
+                    )
+                    .clipped()
+            }
+            .ignoresSafeArea()
+            VStack(spacing: 0) {
+                topBar
+                
+                infoRow
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 9)
+                
+                HStack {
+                    AppButton(title: "상점", icon: "ic_shop", iconSize: 34, style: .pink, size: .medium) {
+                        navPath.removeLast()
+                        navPath.append(MyCatDestination.shop)
+                    }
+                    Spacer()
+                }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
-
-            HStack {
-                AppButton(title: "상점", icon: "ic_shop", iconSize: 34, style: .pink, size: .medium) {
-                    navPath.removeLast()
-                    navPath.append(MyCatDestination.shop)
+                
+                
+                Image(catImageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 280, height: 280)
+                    .id(catImageName)
+                    .transition(.opacity)
+                
+                
+                bottomPanel
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .onAppear { displayProgress = materialProgress }
+            .onChange(of: materialProgress) { _, new in
+                withAnimation(.easeOut(duration: 1.0)) {
+                    displayProgress = new
                 }
-                Spacer()
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 12)
-
-            Spacer()
-
-            Image(catImageName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 240, height: 240)
-                .id(catImageName)
-                .transition(.opacity)
-
-            Spacer(minLength: 16)
-
-            bottomPanel
-        }
-        .background {
-            Image("MC_background")
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-        }
-        .toolbar(.hidden, for: .navigationBar)
-        .onAppear { displayProgress = materialProgress }
-        .onChange(of: materialProgress) { _, new in
-            withAnimation(.easeOut(duration: 1.0)) {
-                displayProgress = new
+            .alert(
+                applyTarget.map { "\($0.name)을(를) 마이캣에게 먹일까요?" } ?? "",
+                isPresented: Binding(
+                    get: { applyTarget != nil },
+                    set: { if !$0 { applyTarget = nil } }
+                ),
+                presenting: applyTarget
+            ) { item in
+                Button("적용할래요") {
+                    applyItem(item)
+                    applyTarget = nil
+                    showFedAlert = true
+                }
+                Button("안 할래요", role: .cancel) { applyTarget = nil }
+            } message: { item in
+                Text("\(item.name)을(를) 먹이면 HP가 \(hpGain(for: item))% 늘어나요!")
             }
-        }
-        .alert(
-            applyTarget.map { "\($0.name)을(를) 마이캣에게 먹일까요?" } ?? "",
-            isPresented: Binding(
-                get: { applyTarget != nil },
-                set: { if !$0 { applyTarget = nil } }
-            ),
-            presenting: applyTarget
-        ) { item in
-            Button("적용할래요") {
-                applyItem(item)
-                applyTarget = nil
-                showFedAlert = true
+            .alert("HP란?", isPresented: Binding(
+                get: { showHPInfo && !useHPTooltip },
+                set: { if !$0 { showHPInfo = false } }
+            )) {
+                Button("확인", role: .cancel) {}
+            } message: {
+                Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
             }
-            Button("안 할래요", role: .cancel) { applyTarget = nil }
-        } message: { item in
-            Text("\(item.name)을(를) 먹이면 HP가 \(hpGain(for: item))% 늘어나요!")
-        }
-        .alert("HP란?", isPresented: Binding(
-            get: { showHPInfo && !useHPTooltip },
-            set: { if !$0 { showHPInfo = false } }
-        )) {
-            Button("확인", role: .cancel) {}
-        } message: {
-            Text("간식을 구매 후 먹이면,\n고양이의 HP가 올라가요!\n시간이 지날수록 다시 줄어들어요.")
-        }
-        .alert("와! 너무 맛있게 먹었어요!", isPresented: $showFedAlert) {
-            Button("확인", role: .cancel) { }
-        } message: {
-            Text("마이켓이 이전보다 건강해졌어요!")
+            .alert("와! 너무 맛있게 먹었어요!", isPresented: $showFedAlert) {
+                Button("확인", role: .cancel) { }
+            } message: {
+                Text("마이켓이 이전보다 건강해졌어요!")
+            }
         }
     }
 

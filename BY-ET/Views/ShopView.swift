@@ -70,62 +70,70 @@ struct ShopView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
-
-            infoRow
-                .padding(.horizontal, 20)
-
-            Spacer()
-
-            Image(catImageName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 240, height: 240)
-
-            Spacer(minLength: 16)
-
-            bottomPanel
-        }
-        .background {
-            Image("MC_background")
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-        }
-        .toolbar(.hidden, for: .navigationBar)
-        .alert(
-            purchaseTarget.map { "\($0.name)을 구매할까요?" } ?? "",
-            isPresented: Binding(
-                get: { purchaseTarget != nil },
-                set: { if !$0 { purchaseTarget = nil } }
-            ),
-            presenting: purchaseTarget
-        ) { item in
-            Button("구매할래요") {
-                purchase(item)
-                purchaseTarget = nil
-                showPurchasedAlert = true
+        ZStack{
+            GeometryReader { proxy in
+                Image("item_background1")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(
+                        width: proxy.size.width,
+                        height: proxy.size.height
+                    )
+                    .clipped()
             }
-            Button("안 할래요", role: .cancel) { purchaseTarget = nil }
-        } message: { item in
-            Text("구매를 위해 ★ \(item.starPrice)개가 필요해요!")
-        }
-        .alert("구매를 완료했어요!", isPresented: $showPurchasedAlert) {
-            Button("확인", role: .cancel) { }
-        } message: {
-            Text("보관함에서 구매한 아이템을 마이캣에게 적용해 보세요!")
-        }
-        .alert(
-            "내가 모은 별이 부족해요!",
-            isPresented: Binding(
-                get: { insufficientTarget != nil },
-                set: { if !$0 { insufficientTarget = nil } }
-            )
-        ) {
-            Button("확인") { insufficientTarget = nil }
-        } message: {
-            Text("별을 더 모은 후\n구매를 다시 시도해 주세요!")
+            .ignoresSafeArea()
+            
+            VStack(spacing: 0) {
+                topBar
+
+                infoRow
+                    .padding(.horizontal, 20)
+
+                Spacer()
+
+                Image(catImageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 240, height: 240)
+
+                Spacer(minLength: 16)
+
+                bottomPanel
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .alert(
+                purchaseTarget.map { "\($0.name)을 구매할까요?" } ?? "",
+                isPresented: Binding(
+                    get: { purchaseTarget != nil },
+                    set: { if !$0 { purchaseTarget = nil } }
+                ),
+                presenting: purchaseTarget
+            ) { item in
+                Button("구매할래요") {
+                    purchase(item)
+                    purchaseTarget = nil
+                    showPurchasedAlert = true
+                }
+                Button("안 할래요", role: .cancel) { purchaseTarget = nil }
+            } message: { item in
+                Text("구매를 위해 ★ \(item.starPrice)개가 필요해요!")
+            }
+            .alert("구매를 완료했어요!", isPresented: $showPurchasedAlert) {
+                Button("확인", role: .cancel) { }
+            } message: {
+                Text("보관함에서 구매한 아이템을 마이캣에게 적용해 보세요!")
+            }
+            .alert(
+                "내가 모은 별이 부족해요!",
+                isPresented: Binding(
+                    get: { insufficientTarget != nil },
+                    set: { if !$0 { insufficientTarget = nil } }
+                )
+            ) {
+                Button("확인") { insufficientTarget = nil }
+            } message: {
+                Text("별을 더 모은 후\n구매를 다시 시도해 주세요!")
+            }
         }
 
     }
@@ -157,7 +165,7 @@ struct ShopView: View {
 
     private var infoRow: some View {
         HStack(spacing: 0) {
-            VStack(spacing: 12) {
+            VStack(spacing: 9) {
                 HStack(spacing: 8) {
                     Image("ic_star")
                         .renderingMode(.template)
