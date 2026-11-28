@@ -11,6 +11,7 @@ extension Font {
     static let F_Bodymedium = Font.custom("Pretendard-Medium", size: 16)
     static let F_Bodybtn = Font.custom("Pretendard-Medium", size: 16)
     static let F_Bodyregular = Font.custom("Pretendard-Regular", size: 16)
+    static let F_BodyregularB = Font.custom("Pretendard-Bold", size: 16)
     
     
     static let F_footnotemedium = Font.custom("Pretendard-Medium", size: 14)
