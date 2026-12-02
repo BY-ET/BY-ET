@@ -48,7 +48,7 @@ struct OnboardingView: View {
                     .padding(.bottom, 12)
                 nicknameField
                     .padding(.bottom, 140)
-                AppButton(title: "테스트 시작하기",
+                AppButton(title: "다음",
                           style: isNicknameValid ? .pink : .gray,
                           size: .large) {
                     savedNickname = nickname.trimmingCharacters(in: .whitespaces)

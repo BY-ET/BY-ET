@@ -14,18 +14,18 @@ enum HabitProgressStore {
     }
 
     // 현재 주 식별자 (예: "2026-30") - 저장된 값과 다르면 주가 바뀐 것
-    static func currentWeekID(for date: Date = .now) -> String {
+    static func currentWeekID(for date: Date = AppClock.now) -> String {
         let components = calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)
         return "\(components.yearForWeekOfYear ?? 0)-\(components.weekOfYear ?? 0)"
     }
 
     // 오늘 요일 인덱스 (일=0 ~ 토=6)
-    static func todayIndex(for date: Date = .now) -> Int {
+    static func todayIndex(for date: Date = AppClock.now) -> Int {
         calendar.component(.weekday, from: date) - 1
     }
 
     // 오늘 날짜 식별자 (예: "2026-7-20") - 저장된 값과 다르면 날짜가 바뀐 것
-    static func todayID(for date: Date = .now) -> String {
+    static func todayID(for date: Date = AppClock.now) -> String {
         let components = calendar.dateComponents([.year, .month, .day], from: date)
         return "\(components.year ?? 0)-\(components.month ?? 0)-\(components.day ?? 0)"
     }

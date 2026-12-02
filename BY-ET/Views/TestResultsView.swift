@@ -7,6 +7,21 @@ struct TestResultsView: View {
     @State private var showGoalSetting = false
     @State private var isAtTop = true
     @AppStorage("hasGoal") private var hasGoal: Bool = false
+    @AppStorage("nickname") private var nickname: String = ""
+
+    private func styledBodyText(runs: [StyledRun]) -> Text {
+        runs.reduce(Text("")) { acc, run in
+            let resolved = run.text.replacingOccurrences(of: "00님", with: "\(nickname)님")
+            switch run.style {
+            case .normal:
+                return acc + Text(resolved).font(.F_Bodyregular).foregroundColor(Color("BK"))
+            case .p400:
+                return acc + Text(resolved).font(.F_BodyregularB).foregroundColor(Color("P400"))
+            case .p500:
+                return acc + Text(resolved).font(.F_BodyregularB).foregroundColor(Color("P500"))
+            }
+        }
+    }
 
     var body: some View {
         let content = CatTypeRepository.content(for: viewModel.catType ?? .type1)
@@ -27,7 +42,7 @@ struct TestResultsView: View {
                 }
             }
                 .padding(.horizontal,20)
-            
+
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
@@ -36,6 +51,7 @@ struct TestResultsView: View {
                                 RoundedRectangle(cornerRadius: 40)
                                     .fill(Color("W"))
                                     .frame(width: 350, height: 409)
+                                    .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 1)
                                 VStack(spacing: 20){
                                     Text(viewModel.catType?.rawValue ?? "에너지가 넘쳐 흐르는 파워 고양이")
                                         .font(.F_Headline)
@@ -50,39 +66,47 @@ struct TestResultsView: View {
                                 .padding(.top, 20)
 
                             VStack(alignment: .leading, spacing: 0){
-                                Text("당신의 유형은")
-                                    .font(.F_Headline)
-                                    .foregroundColor(Color("P400"))
-                                Text(viewModel.catType?.rawValue ?? "에너지가 넘쳐 흐르는 파워 고양이!")
-                                    .font(.F_Headline)
-                                    .foregroundColor(Color("P400"))
-                                    .padding(.bottom, 12)
                                 Text(content.quote)
                                     .font(.F_Bodyoption)
-                                    .foregroundColor(Color("G500"))
-                            }.padding(20)
+                                    .foregroundColor(Color("P400"))
+                                    .padding(20)
+                            }
 
                             VStack(spacing: 0){
                                 ForEach(content.sections) { section in
-                                    VStack(alignment: .leading, spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 20) {
+                                        if let imageName = section.imageName {
+                                            Image(imageName)
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(height: 200)
+                                                .frame(maxWidth: .infinity)
+                                        }
                                         Text(section.title)
                                             .font(.F_Bodyoption)
                                             .foregroundColor(Color("BK"))
-                                        Text(section.body)
-                                            .font(.F_Bodyregular)
-                                            .foregroundColor(Color("BK"))
-                                            .lineSpacing(2)
+                                        Group {
+                                            if let runs = section.bodyRuns {
+                                                styledBodyText(runs: runs)
+                                            } else {
+                                                Text(section.body.replacingOccurrences(of: "00님", with: "\(nickname)님"))
+                                                    .font(.F_Bodyregular)
+                                                    .foregroundColor(Color("BK"))
+                                            }
+                                        }
+                                        .lineSpacing(2)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal,20)
                                     .padding(.vertical, 28)
                                     .background(Color("W"))
-                                    .cornerRadius(20)
-                                    .shadow(color: Color.black.opacity(0.06), radius: 6, x: 0, y: 1)
+                                    .cornerRadius(40)
+                                    .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 1)
                                     .padding(.bottom, 20)
                                 }
                             }.padding(.horizontal,20)
-                        }.padding(.bottom, 12)
+                        }
+                        .padding(.bottom, 12)
 
                         Text("이를 토대로\n목표 습관을 설정할까요?")
                             .font(.F_Headline)
@@ -139,5 +163,5 @@ struct TestResultsView: View {
 }
 
 #Preview {
-    TestResultsView(viewModel: TestViewModel(), onClose: {})
+    TestResultsView(viewModel: TestViewModel(previewType: .type8), onClose: {})
 }

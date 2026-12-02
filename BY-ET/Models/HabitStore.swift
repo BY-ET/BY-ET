@@ -15,7 +15,7 @@ struct HabitUserProfile: Codable {
 
     // 시작일이 속한 주(일요일 시작)를 1주차로, 일요일 0시마다 주차가 올라감
     // (주간 달성률과 같은 기준, 목표 기간을 넘으면 마지막 주차로 고정)
-    func week(on date: Date = .now) -> Int {
+    func week(on date: Date = AppClock.now) -> Int {
         var calendar = Calendar(identifier: .gregorian)
         calendar.firstWeekday = 1
         let startWeek = calendar.dateInterval(of: .weekOfYear, for: startDate)?.start ?? startDate
@@ -140,6 +140,11 @@ enum HabitStore {
     static func log(code: String, dateID: String, status: CompletionLog.Status) {
         var records = logs.filter { !($0.dateID == dateID && $0.code == code) }
         records.append(CompletionLog(dateID: dateID, code: code, status: status))
+        save(records, key: logsKey)
+    }
+
+    static func removeLog(code: String, dateID: String) {
+        let records = logs.filter { !($0.dateID == dateID && $0.code == code) }
         save(records, key: logsKey)
     }
 

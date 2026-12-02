@@ -21,6 +21,8 @@ struct RutineView: View {
     @AppStorage("dailyCardStateDate") private var cardStateDate: String = ""
     @AppStorage("dailyFlipped") private var flippedRaw: String = "0,0,0"
     @AppStorage("dailyCompleted") private var completedRaw: String = "0,0,0"
+    // 오늘 카드별 별 지급 여부 (한 번 지급되면 되돌리기/재완료 시에도 추가 지급 안 함)
+    @AppStorage("dailyStarAwarded") private var starAwardedRaw: String = "0,0,0"
 
     @AppStorage("hasSeenRutineOnboarding") private var hasSeenRutineOnboarding: Bool = false
     @State private var showOnboarding = false
@@ -35,6 +37,19 @@ struct RutineView: View {
                 .font(.F_Navigation)
                 .foregroundColor(Color("BK"))
                 .padding(.top, 12)
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .trailing) {
+                    Button {
+                        showOnboarding = true
+                    } label: {
+                        Image("ic_?pink")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 34, height: 34)
+                    }
+                    .padding(.trailing, 20)
+                    .padding(.top, 12)
+                }
 
             Text("진행할 습관 카드를 선택해 확인해 주세요")
                 .font(.F_Bodymedium)
@@ -46,6 +61,11 @@ struct RutineView: View {
 
             habitCardPager
                 .padding(.top, 20)
+
+            // Button("로띠 테스트") {
+            //     showConfetti = true
+            // }
+            // .padding(.bottom, 16)
 
             Spacer(minLength: 16)
         }
@@ -84,15 +104,21 @@ struct RutineView: View {
         }
         .overlay {
             if showConfetti {
-                LottieView(animation: .named("goal_cat_v2"))
-                    .playing(loopMode: .playOnce)
-                    .resizable()
-                    .animationDidFinish { _ in
-                        showConfetti = false
-                    }
-                    .aspectRatio(3.0 / 2.0, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
-                    .allowsHitTesting(false)
+                ZStack{
+                    Color.black
+                        .opacity(0.6)
+                        .ignoresSafeArea()
+                    LottieView(animation: .named("goal_cat_v2"))
+                        .playing(loopMode: .playOnce)
+                        .resizable()
+                        .animationDidFinish { _ in
+                            showConfetti = false
+                        }
+                        .aspectRatio(3.0 / 2.0, contentMode: .fit)
+                        .frame(maxWidth: .infinity)
+                        .scaleEffect(1.5)
+                        .allowsHitTesting(false)
+                }
             }
         }
     }
@@ -112,6 +138,7 @@ struct RutineView: View {
             cardStateDate = today
             flippedRaw = "0,0,0"
             completedRaw = "0,0,0"
+            starAwardedRaw = "0,0,0"
             habits = HabitRepository.todaysHabits()
             currentIndex = 0
         }
@@ -181,6 +208,8 @@ struct HabitCardView: View {
 
     // 습관 완료 1개당 별 1개 적립 (HomeView와 같은 키)
     @AppStorage("starCount") private var starCount: Int = 0
+    // 오늘 이 카드에 대해 별을 이미 지급했는지 여부
+    @AppStorage("dailyStarAwarded") private var starAwardedRaw: String = "0,0,0"
 
     // 이번 주 습관 달성률: 완료 개수 / 21 (하루 3개 * 7일), HomeView와 같은 키
     @AppStorage("weeklyProgress") private var weeklyProgress: Double = 0
@@ -241,13 +270,17 @@ struct HabitCardView: View {
                             .frame(width: 120)
                     }
                 }
-            if !isCompleted{
+            if isCompleted {
+                revertButton
+                    .padding(.top, 12)
+                    .padding(.bottom,20)
+            } else {
                 completeButton
-                    .padding(.top,12)
+                    .padding(.top, 12)
+                    .padding(.bottom,20)
             }
-            Spacer()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: 300, maxHeight: 490)
         .background(Color("W"))
         .cornerRadius(Self.cornerRadius)
     }
@@ -257,6 +290,20 @@ struct HabitCardView: View {
             .resizable()
             .scaledToFit()
             .frame(width: 260, height: 260)
+            .opacity(isCompleted ? 0.2 : 1)
+    }
+
+    private var revertButton: some View {
+        Button("되돌리기") {
+            withAnimation(.spring(duration: 0.4)) {
+                isCompleted = false
+            }
+            revertWeeklyProgress()
+            HabitStore.removeLog(code: habit.code, dateID: HabitProgressStore.todayID())
+        }
+        .font(.F_Bodyregular)
+        .foregroundColor(Color("G300"))
+        .frame(height: 48)
     }
 
     private var completeButton: some View {
@@ -268,7 +315,12 @@ struct HabitCardView: View {
             withAnimation(.spring(duration: 0.4)) {
                 isCompleted = true
             }
-            starCount += 1
+            var awarded = HabitProgressStore.parseFlags(starAwardedRaw)
+            if !awarded[habit.id] {
+                starCount += 1
+                awarded[habit.id] = true
+                starAwardedRaw = HabitProgressStore.encodeFlags(awarded)
+            }
             updateWeeklyProgress()
             // completion_logs에 완료 기록 (주차 전환 시 난이도 재계산의 근거)
             HabitStore.log(code: habit.code, dateID: HabitProgressStore.todayID(), status: .completed)
@@ -276,6 +328,16 @@ struct HabitCardView: View {
             NotificationScheduler.cancelNotifications(code: habit.code)
         }
         .disabled(isCompleted)
+    }
+
+    private func revertWeeklyProgress() {
+        weeklyCompletedCount = max(0, weeklyCompletedCount - 1)
+        weeklyProgress = Double(weeklyCompletedCount) / Double(HabitProgressStore.cardsPerWeek)
+
+        var dailyCounts = HabitProgressStore.parseDailyCounts(dailyCountsRaw)
+        let today = HabitProgressStore.todayIndex()
+        dailyCounts[today] = max(0, dailyCounts[today] - 1)
+        dailyCountsRaw = HabitProgressStore.encodeDailyCounts(dailyCounts)
     }
 
     // 이번 주 완료 개수를 1 올리고 주간/요일별 달성률 갱신 (주가 바뀌었으면 0부터 다시 시작)
@@ -302,6 +364,8 @@ struct HabitCardView: View {
                 Image("card_back")
                     .resizable()
                     .scaledToFill()
+                    .frame(width: 300,height: 490)
+                    .clipped()
             )
             .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
     }

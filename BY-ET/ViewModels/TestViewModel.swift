@@ -18,6 +18,11 @@ final class TestViewModel: ObservableObject {
         updateProgress()
     }
 
+    init(previewType: CatType) {
+        self.questions = []
+        self.catType = previewType
+    }
+
     var isLastQuestion: Bool {
         currentIndex == questions.count - 1
     }
