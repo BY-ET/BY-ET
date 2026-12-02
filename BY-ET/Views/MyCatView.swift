@@ -83,13 +83,9 @@ struct MyCatView: View {
                 GeometryReader { proxy in
                         Image("item_background1")
                             .resizable()
-                            .scaledToFill()
-                            .frame(
-                                width: proxy.size.width,
-                                height: proxy.size.height
-                            )
+                            .frame(width: 938, height: 938, alignment: .top)
                             .clipped()
-//                            .offset(y: 40)
+                            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
                     }
                     .ignoresSafeArea()
 
@@ -205,11 +201,11 @@ struct MyCatView: View {
                             {
                                 navPath.append(MyCatDestination.shop)
                             }
-                            // Button("HP 0%") {
-                            //     materialProgress = 0
-                            // }
-                            // .font(.F_Bodyregular)
-                            // .foregroundStyle(Color("G400"))
+                             Button("HP 0%") {
+                                 materialProgress = 0
+                             }
+                             .font(.F_Bodyregular)
+                             .foregroundStyle(Color("G400"))
                             Spacer()
                         }
                     }

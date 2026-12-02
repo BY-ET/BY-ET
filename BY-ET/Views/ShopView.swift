@@ -72,68 +72,69 @@ struct ShopView: View {
     var body: some View {
         ZStack{
             GeometryReader { proxy in
-                Image("item_background1")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(
-                        width: proxy.size.width,
-                        height: proxy.size.height
-                    )
-                    .clipped()
-            }
-            .ignoresSafeArea()
+                    Image("item_background1")
+                        .resizable()
+                        .frame(width: 938, height: 938, alignment: .top)
+                        .clipped()
+                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
+                        .offset(y: -80)
+                }
+                .ignoresSafeArea()
             
+            VStack{
+                Image(catImageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 240, height: 240)
+                    .padding(.top, 180)
+                Spacer()
+            }
+
             VStack(spacing: 0) {
                 topBar
-
+                    .padding(.bottom, 20)
                 infoRow
                     .padding(.horizontal, 20)
 
                 Spacer()
 
-                Image(catImageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 240, height: 240)
-
-                Spacer(minLength: 16)
-
                 bottomPanel
             }
-            .toolbar(.hidden, for: .navigationBar)
-            .alert(
-                purchaseTarget.map { "\($0.name)을 구매할까요?" } ?? "",
-                isPresented: Binding(
-                    get: { purchaseTarget != nil },
-                    set: { if !$0 { purchaseTarget = nil } }
-                ),
-                presenting: purchaseTarget
-            ) { item in
-                Button("구매할래요") {
-                    purchase(item)
-                    purchaseTarget = nil
-                    showPurchasedAlert = true
-                }
-                Button("안 할래요", role: .cancel) { purchaseTarget = nil }
-            } message: { item in
-                Text("구매를 위해 ★ \(item.starPrice)개가 필요해요!")
+            
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .alert(
+            purchaseTarget.map { "\($0.name)을 구매할까요?" } ?? "",
+            isPresented: Binding(
+                get: { purchaseTarget != nil },
+                set: { if !$0 { purchaseTarget = nil } }
+            ),
+            presenting: purchaseTarget
+        ) { item in
+            Button("구매할래요") {
+                purchase(item)
+                purchaseTarget = nil
+                showPurchasedAlert = true
             }
-            .alert("구매를 완료했어요!", isPresented: $showPurchasedAlert) {
-                Button("확인", role: .cancel) { }
-            } message: {
-                Text("보관함에서 구매한 아이템을 마이캣에게 적용해 보세요!")
-            }
-            .alert(
-                "내가 모은 별이 부족해요!",
-                isPresented: Binding(
-                    get: { insufficientTarget != nil },
-                    set: { if !$0 { insufficientTarget = nil } }
-                )
-            ) {
-                Button("확인") { insufficientTarget = nil }
-            } message: {
-                Text("별을 더 모은 후\n구매를 다시 시도해 주세요!")
-            }
+            Button("안 할래요", role: .cancel) { purchaseTarget = nil }
+        } message: { item in
+            Text("구매를 위해 ★ \(item.starPrice)개가 필요해요!")
+        }
+        .alert("구매를 완료했어요!", isPresented: $showPurchasedAlert) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text("보관함에서 구매한 아이템을 마이캣에게 적용해 보세요!")
+        }
+        .alert(
+            "내가 모은 별이 부족해요!",
+            isPresented: Binding(
+                get: { insufficientTarget != nil },
+                set: { if !$0 { insufficientTarget = nil } }
+            )
+        ) {
+            Button("확인") { insufficientTarget = nil }
+        } message: {
+            Text("별을 더 모은 후\n구매를 다시 시도해 주세요!")
         }
 
     }
@@ -158,7 +159,6 @@ struct ShopView: View {
         }
         .padding(.horizontal, 25)
         .padding(.top, 12)
-        .padding(.bottom, 20)
     }
 
     // MARK: - Info Row (별 개수 + 보관함 버튼)
@@ -208,6 +208,11 @@ struct ShopView: View {
 
     private var bottomPanel: some View {
         VStack(spacing: 0) {
+            Capsule()
+                .fill(Color("G200"))
+                .frame(width: 36, height: 5)
+                .padding(.top, 9)
+                .padding(.bottom, 6)
             categoryTabs
             Divider()
             itemGrid
@@ -218,7 +223,7 @@ struct ShopView: View {
     }
 
     private var categoryTabs: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 70) {
             ForEach(ShopCategory.allCases, id: \.self) { category in
                 Button {
                     selectedCategory = category
@@ -228,25 +233,19 @@ struct ShopView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 32, height: 32)
-                        .foregroundStyle(selectedCategory == category ? Color("P400") : Color("G300"))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .overlay(
-                            Rectangle()
-                                .fill(selectedCategory == category ? Color("P400") : Color.clear)
-                                .frame(height: 2),
-                            alignment: .bottom
-                        )
+                        .foregroundStyle(selectedCategory == category ? Color("P400") : Color("G200"))
+                        .padding(.vertical, 12)
                 }
             }
         }
+        .frame(maxWidth: .infinity)
     }
 
     private var itemGrid: some View {
         ScrollView {
             LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3),
-                spacing: 12
+                columns: Array(repeating: GridItem(.flexible()), count: 3),
+                spacing: 24
             ) {
                 ForEach(filteredItems) { item in
                     ShopItemCell(item: item, isOwned: item.category != .food && ownedItemIds.contains(item.id)) {
@@ -258,7 +257,7 @@ struct ShopView: View {
                     }
                 }
             }
-            .padding(16)
+            .padding(20)
         }
         .frame(height: 260)
     }
@@ -272,26 +271,27 @@ struct ShopItemCell: View {
     let onPurchase: () -> Void
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 0) {
             Image(item.imageName)
                 .resizable()
                 .scaledToFit()
-                .aspectRatio(1, contentMode: .fit)
+                .frame(width: 100, height: 100)
 
             Text(item.name)
-                .font(.F_caption)
+                .font(.F_Title)
                 .foregroundStyle(Color("BK"))
-                .lineLimit(1)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.75)
-
+                .frame(height: 44, alignment: .center)
+            
             if isOwned {
                 Text("보유중")
                     .font(.F_Btnmedium)
-                    .foregroundStyle(Color("W"))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(Color("G300"))
-                    .clipShape(Capsule())
+                    .foregroundStyle(Color("BK"))
+                    .frame(width: 100, height: 40)
+                    .background(Capsule().fill(Color("P100")))
+                    .overlay(Capsule().stroke(Color("P400"), lineWidth: 2))
             } else {
                 Button(action: onPurchase) {
                     HStack(spacing: 4) {
@@ -299,21 +299,21 @@ struct ShopItemCell: View {
                             .renderingMode(.template)
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 14, height: 14)
+                            .frame(width: 24, height: 24)
                         Text("\(item.starPrice)개")
                             .font(.F_Btnmedium)
                     }
                     .foregroundStyle(Color("W"))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(Color("P400"))
-                    .clipShape(Capsule())
+                    .frame(width: 100, height: 40)
+                    .background(Capsule().fill(Color("P400")))
                 }
             }
+
         }
     }
 }
 
 #Preview {
-    ShopView(navPath: .constant(NavigationPath()))
+    UserDefaults.standard.set("can_bed,can_tree,can_mat,acc_hat,acc_ribbon,acc_glasses", forKey: "ownedItemIds")
+    return ShopView(navPath: .constant(NavigationPath()))
 }
