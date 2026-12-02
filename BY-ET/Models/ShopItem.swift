@@ -37,14 +37,6 @@ struct ShopItem: Identifiable {
         ShopItem(id: "dried_fish",    name: "황태 단백질 큐브",    imageName: "item_dried_fish",    starPrice: 9,  category: .food),
         ShopItem(id: "salmon_treat",  name: "오븐에 구운 연어트릿", imageName: "item_salmon_treat",  starPrice: 11, category: .food),
         ShopItem(id: "birthday_cake", name: "닭가슴살 생일 케이크", imageName: "item_birthday_cake", starPrice: 25, category: .food),
-        
-        ShopItem(id: "can_bed",    name: "고양이 침대", imageName: "item_can_bed",    starPrice: 20, category: .can),
-        ShopItem(id: "can_tree",   name: "캣 타워", imageName: "item_can_tree",   starPrice: 30, category: .can),
-        ShopItem(id: "can_mat",    name: "방석", imageName: "item_can_mat",    starPrice: 15, category: .can),
-        
-        ShopItem(id: "acc_hat",    name: "고양이 모자", imageName: "item_acc_hat",    starPrice: 10, category: .accessory),
-        ShopItem(id: "acc_ribbon", name: "리본 넥타이", imageName: "item_acc_ribbon", starPrice: 12, category: .accessory),
-        ShopItem(id: "acc_glasses",name: "안경", imageName: "item_acc_glasses", starPrice: 18, category: .accessory),
     ]
 }
 

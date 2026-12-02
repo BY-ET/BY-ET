@@ -243,21 +243,29 @@ struct ShopView: View {
 
     private var itemGrid: some View {
         ScrollView {
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible()), count: 3),
-                spacing: 24
-            ) {
-                ForEach(filteredItems) { item in
-                    ShopItemCell(item: item, isOwned: item.category != .food && ownedItemIds.contains(item.id)) {
-                        if totalStars >= item.starPrice {
-                            purchaseTarget = item
-                        } else {
-                            insufficientTarget = item
+            if filteredItems.isEmpty {
+                Text("아직 준비중이에요!")
+                    .font(.F_footnotemedium)
+                    .foregroundStyle(Color("G300"))
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 60)
+            } else {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible()), count: 3),
+                    spacing: 24
+                ) {
+                    ForEach(filteredItems) { item in
+                        ShopItemCell(item: item, isOwned: item.category != .food && ownedItemIds.contains(item.id)) {
+                            if totalStars >= item.starPrice {
+                                purchaseTarget = item
+                            } else {
+                                insufficientTarget = item
+                            }
                         }
                     }
                 }
+                .padding(20)
             }
-            .padding(20)
         }
         .frame(height: 260)
     }
@@ -314,6 +322,5 @@ struct ShopItemCell: View {
 }
 
 #Preview {
-    UserDefaults.standard.set("can_bed,can_tree,can_mat,acc_hat,acc_ribbon,acc_glasses", forKey: "ownedItemIds")
-    return ShopView(navPath: .constant(NavigationPath()))
+    ShopView(navPath: .constant(NavigationPath()))
 }

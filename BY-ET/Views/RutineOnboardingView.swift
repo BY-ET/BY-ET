@@ -52,20 +52,20 @@ struct RutineOnboardingView: View {
                                 .font(.F_caption)
                                 .foregroundColor(Color("W"))
                         }
-                        
-                        HStack {
-                            Spacer()
-                            stepCard
-                            Spacer()
-                        }
-                        .padding(.top, 16)
-                        
-                        if step == 4 {
-                            Text("이번 주 습관 달성률 100%를 목표로\n힘차게 시작해 볼까요?")
-                                .font(.F_Bodyoption)
-                                .foregroundColor(.white)
-                                .multilineTextAlignment(.center)
-                                .padding(.top, 16)
+                        VStack(spacing: 16){
+                            HStack {
+                                Spacer()
+                                stepCard
+                                Spacer()
+                            }
+                            .padding(.top, 16)
+                            if step == 4 {
+                                Text("이번 주 습관 달성률 100%를 목표로\n힘차게 시작해 볼까요?")
+                                    .font(.F_Bodyoption)
+                                    .foregroundColor(.white)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.top, 16)
+                            }
                         }
                     }
                     .padding(.horizontal, 40)
