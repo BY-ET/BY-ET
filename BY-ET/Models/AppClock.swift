@@ -4,7 +4,7 @@ import Foundation
 // isTimeWarpEnabled = true 이면 1 실제일 = 3 앱일
 // 배포 완료 후 false 로 되돌리고 재배포
 enum AppClock {
-    static let isTimeWarpEnabled = true
+    static let isTimeWarpEnabled = false
     private static let speedFactor: Double = 3.0
     private static let startKey = "appClockStartDate"
 
