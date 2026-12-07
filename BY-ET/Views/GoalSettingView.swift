@@ -309,11 +309,15 @@ struct GoalSettingView: View {
 }
 
 // 시간 선택 시트를 띄우기 위한 컨텍스트
-private struct TimeEditing: Identifiable {
+private struct TimeEditing: Identifiable, Equatable {
     let id = UUID()
     let title: String
     let initialTime: Date
     let onSave: (Date) -> Void
+
+    static func == (lhs: TimeEditing, rhs: TimeEditing) -> Bool {
+        lhs.id == rhs.id
+    }
 }
 
 // MARK: - 시간 선택 시트
@@ -465,6 +469,7 @@ private struct WheelColumn<Item: Hashable>: View {
             let centered = centerBase + (current % items.count)
             if centered != current { scrolledIndex = centered }
         }
+        .sensoryFeedback(.selection, trigger: scrolledIndex)
     }
 
     // 가운데 칸 P400, 위아래 한 칸 G200, 그 밖은 G100

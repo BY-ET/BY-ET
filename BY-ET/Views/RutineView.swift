@@ -129,6 +129,8 @@ struct RutineView: View {
               confettiShownDate != HabitProgressStore.todayID() else { return }
         confettiShownDate = HabitProgressStore.todayID()
         showConfetti = true
+        let generator = UINotificationFeedbackGenerator()
+        generator.notificationOccurred(.success)
     }
 
     // 날짜가 바뀌었으면 오늘의 새 카드로 교체하고 상태 리셋, 같은 날이면 저장된 상태 복원
