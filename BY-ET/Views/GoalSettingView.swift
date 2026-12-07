@@ -156,6 +156,7 @@ struct GoalSettingView: View {
                 topTrailingRadius: 32
             )
         )
+        .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 1)
     }
 
     private var stepInfoQA: (question: String, answer: String)? {
