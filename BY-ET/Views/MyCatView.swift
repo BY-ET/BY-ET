@@ -7,7 +7,7 @@ struct MyCatView: View {
 
     @AppStorage("catTypeRaw") private var catTypeRaw: String = CatType.type4.rawValue
     @AppStorage("starCount") private var totalStars: Int = 0
-    @AppStorage("materialProgress") private var materialProgress: Double = 0.3
+    @AppStorage("materialProgress") private var materialProgress: Double = 0.0
     @AppStorage("lastHPDecayDate") private var lastHPDecayDate: String = ""
 
     @State private var navPath = NavigationPath()
