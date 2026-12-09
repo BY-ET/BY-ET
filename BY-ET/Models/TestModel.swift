@@ -134,19 +134,19 @@ struct QuestionRepository {
             ]
         ),
         Question(id: "Q13", order: 13,
-            title: "퇴근 후 나의 일상은?",
+            title: "하루 일과(일·학교·집안일 등)를 마친 저녁, 나의 모습은?",
             category: .environment,
             options: [
-                QuestionOption(id: "Q13_A", text: "운동이나 집밥 등 퇴근 후 나만의 루틴을 챙기는 편이다.", value: "routine", score: 1),
+                QuestionOption(id: "Q13_A", text: "운동이나 집밥 등 나만의 루틴을 챙기는 편이다.", value: "routine", score: 1),
                 QuestionOption(id: "Q13_B", text: "피곤해서 배달이나 간편식으로 대충 때우거나 끼니를 거르고 쉬는 편이다.", value: "exhausted", score: 0)
             ]
         ),
         Question(id: "Q14", order: 14,
-            title: "함께 사는 가족이나 룸메이트와 저녁을 먹게 된다면, 식사 분위기는?",
+            title: "같이 사는 사람이나 자주 함께 밥 먹는 사람과 있을 때, 나의 식사는?",
             category: .environment,
             options: [
-                QuestionOption(id: "Q14_A", text: "정해진 시간에 집밥이나 균형 잡힌 식사를 함께 하는 편이다.", value: "regular_household", score: 1),
-                QuestionOption(id: "Q14_B", text: "배달이나 야식을 함께 시켜 먹는 경우가 잦은 편이다.", value: "delivery_household", score: 0)
+                QuestionOption(id: "Q14_A", text: "별 영향이 없거나, 오히려 더 잘 챙겨 먹게 된다.", value: "regular_household", score: 1),
+                QuestionOption(id: "Q14_B", text: "배달, 간식, 야식처럼 평소보다 더 먹게 되는 편이다.", value: "delivery_household", score: 0)
             ]
         ),
         Question(id: "Q15", order: 15,
