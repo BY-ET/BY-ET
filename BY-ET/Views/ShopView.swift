@@ -284,6 +284,7 @@ struct ShopItemCell: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 100, height: 100)
+                .onTapGesture { onPurchase() }
 
             Text(item.name)
                 .font(.F_Title)
