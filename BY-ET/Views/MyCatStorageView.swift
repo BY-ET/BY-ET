@@ -6,6 +6,7 @@ struct MyCatStorageView: View {
     @AppStorage("materialProgress") private var materialProgress: Double = 0.0
     @AppStorage("ownedItemIds") private var ownedItemsRaw: String = ""
     @AppStorage("foodItemQuantities") private var foodQuantitiesRaw: String = "{}"
+    @AppStorage("appliedInteriorId") private var appliedInteriorId: String = ""
 
     @Binding var navPath: NavigationPath
     @Environment(\.dismiss) private var dismiss
@@ -13,10 +14,18 @@ struct MyCatStorageView: View {
     @State private var applyTarget: ShopItem? = nil
     @State private var displayProgress: Double = 0
     @State private var showFedAlert: Bool = false
+    @State private var showInteriorAppliedAlert: Bool = false
     @State private var showHPInfo: Bool = false
     private let useHPTooltip = true  // true: 작은 팝업, false: 전체 알림창
 
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
+
+    private var roomBackgroundName: String {
+        guard !appliedInteriorId.isEmpty,
+              let item = ShopItem.samples.first(where: { $0.id == appliedInteriorId }),
+              let bgName = item.backgroundImageName else { return "room1" }
+        return bgName
+    }
 
     private var foodHPMultiplier: Double {
         switch HabitStore.profile?.totalWeeks ?? 4 {
@@ -73,12 +82,17 @@ struct MyCatStorageView: View {
                 .filter { $0.category == .food && (foodQuantities[$0.id] ?? 0) > 0 }
                 .sorted { $0.starPrice < $1.starPrice }
         }
+        if selectedCategory == .interior {
+            let defaults = ShopItem.samples.filter { $0.category == .interior && $0.isDefaultOwned }
+            let owned = ShopItem.samples.filter { $0.category == .interior && !$0.isDefaultOwned && ownedItemIds.contains($0.id) }
+            return (defaults + owned).sorted { $0.starPrice < $1.starPrice }
+        }
         return ShopItem.samples.filter { ownedItemIds.contains($0.id) && $0.category == selectedCategory }
     }
 
     private func applyItem(_ item: ShopItem) {
-        materialProgress = min(materialProgress + Double(item.starPrice) * foodHPMultiplier / 100.0, 1.0)
         if item.category == .food {
+            materialProgress = min(materialProgress + Double(item.starPrice) * foodHPMultiplier / 100.0, 1.0)
             var quantities = foodQuantities
             let newQty = (quantities[item.id] ?? 0) - 1
             if newQty <= 0 {
@@ -90,13 +104,15 @@ struct MyCatStorageView: View {
                let str = String(data: data, encoding: .utf8) {
                 foodQuantitiesRaw = str
             }
+        } else if item.category == .interior {
+            appliedInteriorId = appliedInteriorId == item.id ? "" : item.id
         }
     }
 
     var body: some View {
         ZStack{
             GeometryReader { proxy in
-                    Image("item_background1")
+                    Image(roomBackgroundName)
                         .resizable()
                         .frame(width: 938, height: 938, alignment: .top)
                         .clipped()
@@ -134,21 +150,40 @@ struct MyCatStorageView: View {
             }
         }
         .alert(
-            applyTarget.map { "\($0.name)을(를) 마이캣에게 먹일까요?" } ?? "",
+            applyTarget.map { item in
+                if item.category == .interior {
+                    return appliedInteriorId == item.id
+                        ? "\(item.name) 적용을 해제할까요?"
+                        : "\(item.name)을(를) 적용할까요?"
+                }
+                return "\(item.name)을(를) 마이캣에게 먹일까요?"
+            } ?? "",
             isPresented: Binding(
                 get: { applyTarget != nil },
                 set: { if !$0 { applyTarget = nil } }
             ),
             presenting: applyTarget
         ) { item in
-            Button("적용할래요") {
+            Button(item.category == .interior && appliedInteriorId == item.id ? "해제할래요" : "적용할래요") {
                 applyItem(item)
                 applyTarget = nil
-                showFedAlert = true
+                if item.category == .food {
+                    showFedAlert = true
+                } else {
+                    showInteriorAppliedAlert = true
+                }
             }
             Button("안 할래요", role: .cancel) { applyTarget = nil }
         } message: { item in
-            Text("\(item.name)을(를) 먹이면 HP가 \(hpGain(for: item))% 늘어나요!")
+            if item.category == .interior {
+                if appliedInteriorId == item.id {
+                    Text("지금 적용된 인테리어를 해제해요.")
+                } else {
+                    Text("방 배경이 바뀌어요!")
+                }
+            } else {
+                Text("\(item.name)을(를) 먹이면 HP가 \(hpGain(for: item))% 늘어나요!")
+            }
         }
         .alert("HP란?", isPresented: Binding(
             get: { showHPInfo && !useHPTooltip },
@@ -162,6 +197,11 @@ struct MyCatStorageView: View {
             Button("확인", role: .cancel) { }
         } message: {
             Text("마이켓이 이전보다 건강해졌어요!")
+        }
+        .alert("인테리어가 변경됐어요!", isPresented: $showInteriorAppliedAlert) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text("마이캣의 방이 새롭게 꾸며졌어요!")
         }
     }
 
@@ -334,7 +374,8 @@ struct MyCatStorageView: View {
                     ForEach(filteredItems) { item in
                         StorageItemCell(
                             item: item,
-                            quantity: item.category == .food ? (foodQuantities[item.id] ?? 0) : nil
+                            quantity: item.category == .food ? (foodQuantities[item.id] ?? 0) : nil,
+                            isApplied: item.category == .interior && appliedInteriorId == item.id
                         ) {
                             applyTarget = item
                         }
@@ -352,6 +393,7 @@ struct MyCatStorageView: View {
 struct StorageItemCell: View {
     let item: ShopItem
     var quantity: Int? = nil
+    var isApplied: Bool = false
     let onTap: () -> Void
 
     var body: some View {
@@ -369,6 +411,14 @@ struct StorageItemCell: View {
                             .frame(width: 40, height: 40)
                             .background(Circle().fill(Color("P400")))
                     }
+                    if isApplied {
+                        Text("적용중")
+                            .font(.F_Title)
+                            .foregroundStyle(Color("W"))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(Color("P400")))
+                    }
                 }
 
                 Text(item.name)
@@ -380,6 +430,7 @@ struct StorageItemCell: View {
                     .frame(height: 44, alignment: .center)
             }
         }
+        .disabled(isApplied)
     }
 }
 

@@ -9,6 +9,7 @@ struct MyCatView: View {
     @AppStorage("starCount") private var totalStars: Int = 0
     @AppStorage("materialProgress") private var materialProgress: Double = 0.0
     @AppStorage("lastHPDecayDate") private var lastHPDecayDate: String = ""
+    @AppStorage("appliedInteriorId") private var appliedInteriorId: String = ""
 
     @State private var navPath = NavigationPath()
     @State private var showHPInfo = false
@@ -16,6 +17,13 @@ struct MyCatView: View {
 
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
     private var catContent: CatTypeContent { CatTypeRepository.content(for: catType) }
+
+    private var roomBackgroundName: String {
+        guard !appliedInteriorId.isEmpty,
+              let item = ShopItem.samples.first(where: { $0.id == appliedInteriorId }),
+              let bgName = item.backgroundImageName else { return "room1" }
+        return bgName
+    }
 
     private var dailyHPDecay: Double {
         switch HabitStore.profile?.totalWeeks ?? 4 {
@@ -81,7 +89,7 @@ struct MyCatView: View {
         NavigationStack(path: $navPath) {
             ZStack{
                 GeometryReader { proxy in
-                        Image("item_background1")
+                        Image(roomBackgroundName)
                             .resizable()
                             .frame(width: 938, height: 938, alignment: .top)
                             .clipped()

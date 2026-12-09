@@ -6,6 +6,7 @@ struct ShopView: View {
     @AppStorage("materialProgress") private var materialProgress: Double = 0.3
     @AppStorage("ownedItemIds") private var ownedItemsRaw: String = ""
     @AppStorage("foodItemQuantities") private var foodQuantitiesRaw: String = "{}"
+    @AppStorage("appliedInteriorId") private var appliedInteriorId: String = ""
 
     @Binding var navPath: NavigationPath
     @Environment(\.dismiss) private var dismiss
@@ -15,6 +16,13 @@ struct ShopView: View {
     @State private var showPurchasedAlert: Bool = false
 
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
+
+    private var roomBackgroundName: String {
+        guard !appliedInteriorId.isEmpty,
+              let item = ShopItem.samples.first(where: { $0.id == appliedInteriorId }),
+              let bgName = item.backgroundImageName else { return "room1" }
+        return bgName
+    }
 
     private var catImageName: String {
         let label: Int
@@ -49,7 +57,7 @@ struct ShopView: View {
 
     private var filteredItems: [ShopItem] {
         ShopItem.samples
-            .filter { $0.category == selectedCategory }
+            .filter { $0.category == selectedCategory && !$0.isDefaultOwned }
             .sorted { $0.starPrice < $1.starPrice }
     }
 
@@ -72,7 +80,7 @@ struct ShopView: View {
     var body: some View {
         ZStack{
             GeometryReader { proxy in
-                    Image("item_background1")
+                    Image(roomBackgroundName)
                         .resizable()
                         .frame(width: 938, height: 938, alignment: .top)
                         .clipped()
@@ -95,6 +103,16 @@ struct ShopView: View {
                     .padding(.bottom, 20)
                 infoRow
                     .padding(.horizontal, 20)
+                
+                Button { totalStars += 5 } label: {
+                    Text("+5")
+                        .font(.F_Btnmedium)
+                        .foregroundStyle(Color("W"))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color("P400"))
+                        .clipShape(Capsule())
+                }
 
                 Spacer()
 
@@ -181,15 +199,6 @@ struct ShopView: View {
                             .font(.F_Title)
                             .foregroundStyle(Color("P400"))
                     }
-                    // Button { totalStars += 5 } label: {
-                    //     Text("+5")
-                    //         .font(.F_Btnmedium)
-                    //         .foregroundStyle(Color("W"))
-                    //         .padding(.horizontal, 8)
-                    //         .padding(.vertical, 4)
-                    //         .background(Color("P400"))
-                    //         .clipShape(Capsule())
-                    // }
                 }
                 .padding(.vertical, 9.5)
                 .padding(.horizontal, 12)
@@ -285,6 +294,7 @@ struct ShopItemCell: View {
                 .scaledToFit()
                 .frame(width: 100, height: 100)
                 .onTapGesture { onPurchase() }
+                .disabled(isOwned)
 
             Text(item.name)
                 .font(.F_Title)
