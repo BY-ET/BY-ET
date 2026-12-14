@@ -75,9 +75,11 @@ struct MyCatView: View {
         case .type8: label = 8
         }
         let bodyType: String
-        if materialProgress <= 0.30 {
+        if materialProgress < 0.25 {
             bodyType = "Overweight"
-        } else if materialProgress <= 0.60 {
+        } else if materialProgress < 0.50 {
+            bodyType = "Chubby"
+        } else if materialProgress < 0.75 {
             bodyType = "Default"
         } else {
             bodyType = "Healthy"
