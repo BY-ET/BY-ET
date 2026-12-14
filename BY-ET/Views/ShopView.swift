@@ -103,7 +103,7 @@ struct ShopView: View {
                     .padding(.bottom, 20)
                 infoRow
                     .padding(.horizontal, 20)
-                
+
                 Button { totalStars += 5 } label: {
                     Text("+5")
                         .font(.F_Btnmedium)
@@ -118,6 +118,7 @@ struct ShopView: View {
 
                 bottomPanel
             }
+            .ignoresSafeArea(edges: .bottom)
             
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -276,7 +277,7 @@ struct ShopView: View {
                 .padding(20)
             }
         }
-        .frame(height: 260)
+        .frame(height: 290)
     }
 }
 

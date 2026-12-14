@@ -133,14 +133,15 @@ struct MyCatStorageView: View {
             VStack(spacing: 0) {
                 topBar
                 .padding(.bottom, 20)
-                
+
                 infoRow
                     .padding(.horizontal, 20)
-                
+
                 Spacer()
-                
+
                 bottomPanel
             }
+            .ignoresSafeArea(edges: .bottom)
         }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { displayProgress = materialProgress }
@@ -384,7 +385,7 @@ struct MyCatStorageView: View {
                 .padding(20)
             }
         }
-        .frame(height: 260)
+        .frame(height: 290)
     }
 }
 
