@@ -57,6 +57,10 @@ struct ShopView: View {
         (try? JSONDecoder().decode([String: Int].self, from: Data(foodQuantitiesRaw.utf8))) ?? [:]
     }
 
+    private func hpGain(for item: ShopItem) -> Int {
+        min(item.starPrice * 4, 100)
+    }
+
     private var filteredItems: [ShopItem] {
         ShopItem.samples
             .filter { $0.category == selectedCategory && !$0.isDefaultOwned }
@@ -267,7 +271,11 @@ struct ShopView: View {
                     spacing: 24
                 ) {
                     ForEach(filteredItems) { item in
-                        ShopItemCell(item: item, isOwned: item.category != .food && ownedItemIds.contains(item.id)) {
+                        ShopItemCell(
+                            item: item,
+                            isOwned: item.category != .food && ownedItemIds.contains(item.id),
+                            hpGain: item.category == .food ? hpGain(for: item) : nil
+                        ) {
                             if totalStars >= item.starPrice {
                                 purchaseTarget = item
                             } else {
@@ -288,10 +296,11 @@ struct ShopView: View {
 struct ShopItemCell: View {
     let item: ShopItem
     let isOwned: Bool
+    var hpGain: Int? = nil
     let onPurchase: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 4) {
             Image(item.imageName)
                 .resizable()
                 .scaledToFit()
@@ -305,8 +314,14 @@ struct ShopItemCell: View {
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.75)
-                .frame(height: 44, alignment: .center)
-            
+                .frame(height: 40, alignment: .center)
+
+            if let hp = hpGain {
+                Text("HP+\(hp)")
+                    .font(.F_footnotemedium)
+                    .foregroundStyle(Color("P400"))
+            }
+
             if isOwned {
                 Text("보유중")
                     .font(.F_Btnmedium)

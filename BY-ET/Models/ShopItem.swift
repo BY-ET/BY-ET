@@ -29,7 +29,7 @@ struct ShopItem: Identifiable {
     var isDefaultOwned: Bool = false
 
     static let samples: [ShopItem] = [
-        ShopItem(id: "soft_milk",     name: "소프트 밀크",            imageName: "item_soft_milk",        starPrice: 2,  category: .food),
+        ShopItem(id: "soft_milk",     name: "소프트 고양이 우유",            imageName: "item_soft_milk",        starPrice: 2,  category: .food),
         ShopItem(id: "bungeo",        name: "곤약 붕어빵",            imageName: "item_bungeo",        starPrice: 4,  category: .food),
         ShopItem(id: "cat_grass",       name: "캣그라스 샐러드",            imageName: "item_cat_grass",       starPrice: 4,  category: .food),
         ShopItem(id: "cat_milk",        name: "무가당 고양이 우유",         imageName: "item_cat_milk",        starPrice: 5,  category: .food),

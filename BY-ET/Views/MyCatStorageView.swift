@@ -27,16 +27,8 @@ struct MyCatStorageView: View {
         return bgName
     }
 
-    private var foodHPMultiplier: Double {
-        switch HabitStore.profile?.totalWeeks ?? 4 {
-        case 2:  return 6.0
-        case 6:  return 2.0
-        default: return 3.5
-        }
-    }
-
     private func hpGain(for item: ShopItem) -> Int {
-        Int((Double(item.starPrice) * foodHPMultiplier).rounded())
+        min(item.starPrice * 4, 100)
     }
 
     private var progressColor: Color {
@@ -94,7 +86,7 @@ struct MyCatStorageView: View {
 
     private func applyItem(_ item: ShopItem) {
         if item.category == .food {
-            materialProgress = min(materialProgress + Double(item.starPrice) * foodHPMultiplier / 100.0, 1.0)
+            materialProgress = min(materialProgress + Double(item.starPrice) * 4.0 / 100.0, 1.0)
             var quantities = foodQuantities
             let newQty = (quantities[item.id] ?? 0) - 1
             if newQty <= 0 {
