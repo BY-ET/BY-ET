@@ -12,6 +12,7 @@ struct WidgetData {
     var catImageName: String = "type4_묵묵하게"
     var todayCompletedCount: Int = 0
     var habits: [WidgetHabitInfo] = []
+    var anyFlipped: Bool = false
 
     // --- 위젯에서 읽기 ---
     static func load() -> WidgetData {
@@ -32,17 +33,19 @@ struct WidgetData {
         return WidgetData(
             catImageName: defaults.string(forKey: "catImageName") ?? "type4_묵묵하게",
             todayCompletedCount: isToday ? defaults.integer(forKey: "widgetTodayCompletedCount") : 0,
-            habits: habits
+            habits: habits,
+            anyFlipped: isToday ? defaults.bool(forKey: "widgetAnyFlipped") : false
         )
     }
 
     // --- 메인 앱에서 쓰기 ---
-    static func syncFromApp(catImageName: String, habits: [WidgetHabitInfo]) {
+    static func syncFromApp(catImageName: String, habits: [WidgetHabitInfo], anyFlipped: Bool) {
         guard let shared = UserDefaults(suiteName: widgetAppGroupID) else { return }
 
         shared.set(catImageName, forKey: "catImageName")
         shared.set(currentTodayID(), forKey: "widgetTodayID")
         shared.set(habits.filter(\.isCompleted).count, forKey: "widgetTodayCompletedCount")
+        shared.set(anyFlipped, forKey: "widgetAnyFlipped")
 
         if let data = try? JSONEncoder().encode(habits) {
             shared.set(data, forKey: "widgetHabits")

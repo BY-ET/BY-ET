@@ -3,7 +3,7 @@ import WidgetKit
 
 // 메인 앱에서 위젯 공유 컨테이너에 데이터를 동기화하고 위젯을 리로드합니다.
 // habits/completed가 nil이면 고양이 이미지만 갱신합니다.
-func syncWidgetData(habits: [Habit]? = nil, completed: [Bool]? = nil) {
+func syncWidgetData(habits: [Habit]? = nil, completed: [Bool]? = nil, flipped: [Bool]? = nil) {
     let std = UserDefaults.standard
     let catTypeRaw = std.string(forKey: "catTypeRaw") ?? CatType.type4.rawValue
     let catType = CatType(rawValue: catTypeRaw) ?? .type4
@@ -11,10 +11,11 @@ func syncWidgetData(habits: [Habit]? = nil, completed: [Bool]? = nil) {
     let catImageName = myCatImageName(catType: catType, materialProgress: materialProgress)
 
     if let habits, let completed {
+        let anyFlipped = flipped?.contains(true) ?? false
         let widgetHabits = zip(habits, completed).map { habit, isCompleted in
             WidgetHabitInfo(text: habit.text, iconName: habit.iconName, isCompleted: isCompleted)
         }
-        WidgetData.syncFromApp(catImageName: catImageName, habits: widgetHabits)
+        WidgetData.syncFromApp(catImageName: catImageName, habits: widgetHabits, anyFlipped: anyFlipped)
     } else {
         UserDefaults(suiteName: widgetAppGroupID)?.set(catImageName, forKey: "catImageName")
     }

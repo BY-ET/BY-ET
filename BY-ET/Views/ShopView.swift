@@ -3,7 +3,7 @@ import SwiftUI
 struct ShopView: View {
     @AppStorage("starCount") private var totalStars: Int = 0
     @AppStorage("catTypeRaw") private var catTypeRaw: String = CatType.type4.rawValue
-    @AppStorage("materialProgress") private var materialProgress: Double = 0.3
+    @AppStorage("materialProgress") private var materialProgress: Double = 0.0
     @AppStorage("ownedItemIds") private var ownedItemsRaw: String = ""
     @AppStorage("foodItemQuantities") private var foodQuantitiesRaw: String = "{}"
     @AppStorage("appliedInteriorId") private var appliedInteriorId: String = ""

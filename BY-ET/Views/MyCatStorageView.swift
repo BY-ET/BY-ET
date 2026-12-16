@@ -139,7 +139,10 @@ struct MyCatStorageView: View {
             .ignoresSafeArea(edges: .bottom)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { displayProgress = materialProgress }
+        .onAppear {
+            displayProgress = materialProgress
+            if appliedInteriorId.isEmpty { appliedInteriorId = "room1" }
+        }
         .onChange(of: materialProgress) { _, new in
             withAnimation(.easeOut(duration: 1.0)) {
                 displayProgress = new

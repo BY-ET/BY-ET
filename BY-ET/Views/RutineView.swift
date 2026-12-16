@@ -87,6 +87,7 @@ struct RutineView: View {
             if flipped.allSatisfy({ $0 }) {
                 NotificationScheduler.cancelDailyReminder()
             }
+            syncWidget()
         }
         .onChange(of: completed) {
             completedRaw = HabitProgressStore.encodeFlags(completed)
@@ -162,7 +163,7 @@ struct RutineView: View {
     }
 
     private func syncWidget() {
-        syncWidgetData(habits: habits, completed: completed)
+        syncWidgetData(habits: habits, completed: completed, flipped: flipped)
     }
 
     // MARK: - 습관 아이콘 (현재 카드에 따라 색상 변경)

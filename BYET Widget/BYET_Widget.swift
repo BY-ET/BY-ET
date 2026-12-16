@@ -71,6 +71,7 @@ struct BYETWidgetEntryView: View {
                         endPoint: .bottom
                     )
                 }
+                .widgetURL(URL(string: "byET://rutine"))
         default:
             MediumWidgetView(entry: entry)
                 .containerBackground(for: .widget) {
@@ -80,6 +81,7 @@ struct BYETWidgetEntryView: View {
                         endPoint: .bottom
                     )
                 }
+                .widgetURL(URL(string: "byET://rutine"))
         }
     }
 }
@@ -141,12 +143,11 @@ struct MediumWidgetView: View {
         
             // 오른쪽: 습관 목록
             VStack(spacing: 4) {
-                if entry.data.habits.isEmpty {
+                if !entry.data.anyFlipped {
                     Text("앱을 열어 오늘의 습관을\n확인하세요")
-                        .font(.F_caption)
-                        .foregroundColor(.white.opacity(0.75))
+                        .font(.F_footnotemedium)
+                        .foregroundColor(Color("P500"))
                         .lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     ForEach(Array(entry.data.habits.enumerated()), id: \.offset) { _, habit in
                         HabitRowView(habit: habit)
