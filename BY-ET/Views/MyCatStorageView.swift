@@ -195,7 +195,7 @@ struct MyCatStorageView: View {
         .alert("와! 너무 맛있게 먹었어요!", isPresented: $showFedAlert) {
             Button("확인", role: .cancel) { }
         } message: {
-            Text("마이켓이 이전보다 건강해졌어요!")
+            Text("마이캣이 이전보다 건강해졌어요!")
         }
         .alert("인테리어가 변경됐어요!", isPresented: $showInteriorAppliedAlert) {
             Button("확인", role: .cancel) { }

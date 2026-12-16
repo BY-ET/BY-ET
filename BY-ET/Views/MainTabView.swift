@@ -16,21 +16,39 @@ struct MainTabView: View {
     @AppStorage("hasGoal") private var hasGoal: Bool = false
     @AppStorage("shouldOpenRutineTab") private var shouldOpenRutineTab: Bool = false
 
+    private func tabIcon(_ name: String, tab: MainTab) -> Image {
+        let color = UIColor(
+            named: selectedTab == tab ? "P400" : "G200"
+        ) ?? .gray
 
+        let image = UIImage(named: name)?
+            .withTintColor(color, renderingMode: .alwaysOriginal)
+
+        return Image(uiImage: image ?? UIImage())
+            .renderingMode(.original)
+    }
+    
     var body: some View {
         TabView(selection: $selectedTab) {
             RutineView(isTabActive: selectedTab == .rutine)
-                .tabItem { Image("ic_rutin") }
+                .tabItem {
+                    tabIcon("ic_rutin", tab: .rutine)
+                }
                 .tag(MainTab.rutine)
 
             HomeView()
-                .tabItem { Image("ic_home") }
+                .tabItem {
+                    tabIcon("ic_home", tab: .home)
+                }
                 .tag(MainTab.home)
 
             MyCatView(isTabActive: selectedTab == .myCat)
-                .tabItem { Image("ic_mycat") }
+                .tabItem {
+                    tabIcon("ic_mycat", tab: .myCat)
+                }
                 .tag(MainTab.myCat)
         }
+        .tint(Color("P400"))
         .alert("목표를 설정해주세요!", isPresented: $showGoalAlert) {
             Button("목표 설정하기") { isGoalSetting = true }
             Button("다음에 하기", role: .cancel) { }
