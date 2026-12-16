@@ -3,6 +3,7 @@ import Foundation
 enum MyCatDestination: Hashable {
     case shop
     case storage
+    case setting
 }
 
 enum ShopCategory: CaseIterable, Hashable {

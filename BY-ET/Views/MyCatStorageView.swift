@@ -215,23 +215,17 @@ struct MyCatStorageView: View {
 
             HStack {
                 Button { dismiss() } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(Color("BK"))
-                        .frame(width: 34, height: 34)
-                }
-                Spacer()
-                Button { } label: {
-                    Image("ic_setting")
+                    Image("ic_arrow_left")
                         .renderingMode(.template)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 34, height: 34)
+                        .frame(width: 44, height: 44)
                         .foregroundStyle(Color("G500"))
                 }
+                Spacer()
             }
         }
-        .padding(.horizontal, 25)
+        .padding(.horizontal, 20)
         .padding(.top, 12)
     }
 

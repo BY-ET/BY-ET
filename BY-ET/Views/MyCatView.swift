@@ -110,12 +110,13 @@ struct MyCatView: View {
                         HStack {
                             Spacer()
                             Button {
+                                navPath.append(MyCatDestination.setting)
                             } label: {
                                 Image("ic_setting")
                                     .renderingMode(.template)
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: 34, height: 34)
+                                    .frame(width: 44, height: 44)
                                     .foregroundStyle(Color("G500"))
                             }
                         }
@@ -237,6 +238,7 @@ struct MyCatView: View {
                     switch dest {
                     case .shop:    ShopView(navPath: $navPath)
                     case .storage: MyCatStorageView(navPath: $navPath)
+                    case .setting: SettingView()
                     }
                 }
                 .alert("HP란?", isPresented: Binding(
