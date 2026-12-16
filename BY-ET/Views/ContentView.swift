@@ -64,6 +64,10 @@ struct ContentView: View {
         .onChange(of: hasCompletedSetup) { _, completed in
             if !completed { currentScreen = .onboarding }
         }
+        .onOpenURL { url in
+            guard url.scheme == "byET", url.host == "rutine" else { return }
+            UserDefaults.standard.set(true, forKey: "shouldOpenRutineTab")
+        }
     }
 }
 

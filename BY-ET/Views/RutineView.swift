@@ -1,5 +1,6 @@
 import SwiftUI
 import Lottie
+import WidgetKit
 
 struct RutineView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -86,10 +87,12 @@ struct RutineView: View {
             if flipped.allSatisfy({ $0 }) {
                 NotificationScheduler.cancelDailyReminder()
             }
+            syncWidget()
         }
         .onChange(of: completed) {
             completedRaw = HabitProgressStore.encodeFlags(completed)
             celebrateIfAllCompleted()
+            syncWidget()
         }
         .overlay {
             if showOnboarding {
@@ -129,6 +132,8 @@ struct RutineView: View {
               confettiShownDate != HabitProgressStore.todayID() else { return }
         confettiShownDate = HabitProgressStore.todayID()
         showConfetti = true
+        let generator = UINotificationFeedbackGenerator()
+        generator.notificationOccurred(.success)
     }
 
     // 날짜가 바뀌었으면 오늘의 새 카드로 교체하고 상태 리셋, 같은 날이면 저장된 상태 복원
@@ -153,6 +158,12 @@ struct RutineView: View {
         if !flipped.allSatisfy({ $0 }) {
             NotificationScheduler.scheduleDailyReminder()
         }
+
+        syncWidget()
+    }
+
+    private func syncWidget() {
+        syncWidgetData(habits: habits, completed: completed, flipped: flipped)
     }
 
     // MARK: - 습관 아이콘 (현재 카드에 따라 색상 변경)

@@ -42,6 +42,7 @@ struct AppButton: View {
                 Text(title)
                     .font(titleFont)
                     .multilineTextAlignment(.center)
+                    .frame(width: textContentWidth, height: textContentHeight)
             }
             .foregroundColor(contentColor)
             .frame(width: buttonWidth, height: buttonHeight)
@@ -89,6 +90,14 @@ struct AppButton: View {
 
     private var resolvedIconSize: CGFloat {
         iconSize ?? (size == .large ? 24 : 20)
+    }
+
+    private var textContentWidth: CGFloat? {
+        size == .question ? 318 : nil
+    }
+
+    private var textContentHeight: CGFloat? {
+        size == .question ? 48 : nil
     }
 
     private var titleFont: Font {

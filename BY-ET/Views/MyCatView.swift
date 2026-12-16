@@ -7,8 +7,9 @@ struct MyCatView: View {
 
     @AppStorage("catTypeRaw") private var catTypeRaw: String = CatType.type4.rawValue
     @AppStorage("starCount") private var totalStars: Int = 0
-    @AppStorage("materialProgress") private var materialProgress: Double = 0.3
+    @AppStorage("materialProgress") private var materialProgress: Double = 0.0
     @AppStorage("lastHPDecayDate") private var lastHPDecayDate: String = ""
+    @AppStorage("appliedInteriorId") private var appliedInteriorId: String = ""
 
     @State private var navPath = NavigationPath()
     @State private var showHPInfo = false
@@ -16,6 +17,13 @@ struct MyCatView: View {
 
     private var catType: CatType { CatType(rawValue: catTypeRaw) ?? .type4 }
     private var catContent: CatTypeContent { CatTypeRepository.content(for: catType) }
+
+    private var roomBackgroundName: String {
+        guard !appliedInteriorId.isEmpty,
+              let item = ShopItem.samples.first(where: { $0.id == appliedInteriorId }),
+              let bgName = item.backgroundImageName else { return "room1" }
+        return bgName
+    }
 
     private var dailyHPDecay: Double {
         switch HabitStore.profile?.totalWeeks ?? 4 {
@@ -67,9 +75,11 @@ struct MyCatView: View {
         case .type8: label = 8
         }
         let bodyType: String
-        if materialProgress <= 0.30 {
+        if materialProgress < 0.25 {
             bodyType = "Overweight"
-        } else if materialProgress <= 0.60 {
+        } else if materialProgress < 0.50 {
+            bodyType = "Chubby"
+        } else if materialProgress < 0.75 {
             bodyType = "Default"
         } else {
             bodyType = "Healthy"
@@ -81,15 +91,11 @@ struct MyCatView: View {
         NavigationStack(path: $navPath) {
             ZStack{
                 GeometryReader { proxy in
-                        Image("item_background1")
+                        Image(roomBackgroundName)
                             .resizable()
-                            .scaledToFill()
-                            .frame(
-                                width: proxy.size.width,
-                                height: proxy.size.height
-                            )
+                            .frame(width: 938, height: 938, alignment: .top)
                             .clipped()
-//                            .offset(y: 40)
+                            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
                     }
                     .ignoresSafeArea()
 
@@ -104,12 +110,13 @@ struct MyCatView: View {
                         HStack {
                             Spacer()
                             Button {
+                                navPath.append(MyCatDestination.setting)
                             } label: {
                                 Image("ic_setting")
                                     .renderingMode(.template)
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: 34, height: 34)
+                                    .frame(width: 44, height: 44)
                                     .foregroundStyle(Color("G500"))
                             }
                         }
@@ -205,11 +212,6 @@ struct MyCatView: View {
                             {
                                 navPath.append(MyCatDestination.shop)
                             }
-                            // Button("HP 0%") {
-                            //     materialProgress = 0
-                            // }
-                            // .font(.F_Bodyregular)
-                            // .foregroundStyle(Color("G400"))
                             Spacer()
                         }
                     }
@@ -236,6 +238,7 @@ struct MyCatView: View {
                     switch dest {
                     case .shop:    ShopView(navPath: $navPath)
                     case .storage: MyCatStorageView(navPath: $navPath)
+                    case .setting: SettingView()
                     }
                 }
                 .alert("HP란?", isPresented: Binding(

@@ -8,6 +8,7 @@ struct GoalSettingView: View {
 
     @State private var timeEditing: TimeEditing?
     @State private var isSettingEnvironment = false
+    @State private var showStepInfo = false
     @AppStorage("nickname") private var nickname: String = ""
 
     init(onClose: @escaping () -> Void,
@@ -21,7 +22,7 @@ struct GoalSettingView: View {
     }
 
     var body: some View {
-        ZStack{
+        ZStack(alignment: .top){
             VStack(spacing: 0) {
                 ZStack{
                     Text("\(nickname)님의 목표 설정")
@@ -48,19 +49,35 @@ struct GoalSettingView: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 38)
                 
-                HStack{
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("설정 \(viewModel.step).")
-                            .font(.F_Headline)
-                            .foregroundColor(Color("P400"))
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("설정 \(viewModel.step).")
+                        .font(.F_Headline)
+                        .foregroundColor(Color("P400"))
+                    HStack(spacing: 8) {
                         Text(viewModel.questionTitle)
                             .font(.F_Headline)
                             .foregroundStyle(Color("BK"))
                             .multilineTextAlignment(.leading)
+                        if viewModel.step >= 3 {
+                            Button {
+                                showStepInfo.toggle()
+                            } label: {
+                                Image("ic_?blue")
+                            }
+                        }
+                        Spacer()
                     }
-                    Spacer()
-                }.padding(.horizontal, 20)
-                
+                    if let subtitle = stepSubtitle {
+                        Text(subtitle)
+                            .font(.F_footnoteregular)
+                            .foregroundColor(Color("G500"))
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .zIndex(1)
+
                 VStack(spacing: 0){
                     Spacer()
                     stepContent
@@ -68,6 +85,14 @@ struct GoalSettingView: View {
                 }
                 .padding(.bottom, 80)
             }
+            VStack(spacing: 0){
+                if showStepInfo, let qa = stepInfoQA {
+                    stepInfoTooltip(qa: qa)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 194)
+                }
+            }
+            
             VStack(spacing: 0){
                 Spacer()
                 // 다음 버튼
@@ -89,6 +114,9 @@ struct GoalSettingView: View {
         
         .background(Color("P050"))
         .animation(.easeInOut, value: viewModel.step)
+        .onChange(of: viewModel.step) { _, _ in
+            showStepInfo = false
+        }
         .sheet(item: $timeEditing) { editing in
             TimeWheelSheet(
                 title: editing.title,
@@ -98,6 +126,66 @@ struct GoalSettingView: View {
         }
         .fullScreenCover(isPresented: $isSettingEnvironment) {
             GoalSetting_LoadingView(catType: catType, onStart: onStart)
+        }
+    }
+
+    private func stepInfoTooltip(qa: (question: String, answer: String)) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(qa.question)
+                .font(.F_Bodymedium)
+                .foregroundColor(Color("B300"))
+                .multilineTextAlignment(.leading)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 310, alignment: .leading)
+            Text(qa.answer)
+                .font(.F_Bodyregular)
+                .foregroundColor(Color("G500"))
+                .multilineTextAlignment(.leading)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 310, alignment: .leading)
+        }
+        .padding(20)
+        .background(Color("W"))
+        .clipShape(
+            UnevenRoundedRectangle(
+                topLeadingRadius: 0,
+                bottomLeadingRadius: 32,
+                bottomTrailingRadius: 0,
+                topTrailingRadius: 32
+            )
+        )
+        .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 1)
+    }
+
+    private var stepInfoQA: (question: String, answer: String)? {
+        switch viewModel.step {
+        case 3:
+            return (
+                question: "Q. 식사시간이 불규칙하면 어떻게 하나요?",
+                answer: "A. 식사 영역에 해당하는 미션 알림을 받길 희망하는 시간으로 입력해 주세요!"
+            )
+        case 4:
+            return (
+                question: "Q. 외출, 귀가가 너무 불규칙하거나 집에 있는 경우가 많을 경우에는 어떻게 하나요?",
+                answer: "A. 꼭 집 밖을 나가지 않더라도 주로 움직이게 되는 시간과 활동을 마무리하는 시간 기준 혹은 운동/환경 영역에서의 미션 알림을 받고 싶은 시간으로 입력해 주세요!"
+            )
+        default:
+            return nil
+        }
+    }
+
+    private var stepSubtitle: String? {
+        switch viewModel.step {
+        case 2:
+            return "해당 기간동안 (\(viewModel.selectedHabit ?? "")) 습관에 도달할 수 있는 미션 위주로 받아볼 수 있어요!"
+        case 3:
+            return "해당 식사 시간에 미션 알림을 드릴 예정이에요."
+        case 4:
+            return "해당 외출, 귀가 시간에 미션 알림을 드릴 예정이에요."
+        default:
+            return nil
         }
     }
 
@@ -222,11 +310,15 @@ struct GoalSettingView: View {
 }
 
 // 시간 선택 시트를 띄우기 위한 컨텍스트
-private struct TimeEditing: Identifiable {
+private struct TimeEditing: Identifiable, Equatable {
     let id = UUID()
     let title: String
     let initialTime: Date
     let onSave: (Date) -> Void
+
+    static func == (lhs: TimeEditing, rhs: TimeEditing) -> Bool {
+        lhs.id == rhs.id
+    }
 }
 
 // MARK: - 시간 선택 시트
@@ -378,6 +470,7 @@ private struct WheelColumn<Item: Hashable>: View {
             let centered = centerBase + (current % items.count)
             if centered != current { scrolledIndex = centered }
         }
+        .sensoryFeedback(.selection, trigger: scrolledIndex)
     }
 
     // 가운데 칸 P400, 위아래 한 칸 G200, 그 밖은 G100

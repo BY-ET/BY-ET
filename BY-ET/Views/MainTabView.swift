@@ -16,24 +16,38 @@ struct MainTabView: View {
     @AppStorage("hasGoal") private var hasGoal: Bool = false
     @AppStorage("shouldOpenRutineTab") private var shouldOpenRutineTab: Bool = false
 
-    var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                RutineView(isTabActive: selectedTab == .rutine)
-                    .opacity(selectedTab == .rutine ? 1 : 0)
-                    .allowsHitTesting(selectedTab == .rutine)
-                HomeView()
-                    .opacity(selectedTab == .home ? 1 : 0)
-                    .allowsHitTesting(selectedTab == .home)
-                MyCatView(isTabActive: selectedTab == .myCat)
-                    .opacity(selectedTab == .myCat ? 1 : 0)
-                    .allowsHitTesting(selectedTab == .myCat)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    private func tabIcon(_ name: String, tab: MainTab) -> Image {
+        let color = UIColor(
+            named: selectedTab == tab ? "P400" : "G200"
+        ) ?? .gray
 
-            tabBar
+        let image = UIImage(named: name)?
+            .withTintColor(color, renderingMode: .alwaysOriginal)
+
+        return Image(uiImage: image ?? UIImage())
+            .renderingMode(.original)
+    }
+    
+    var body: some View {
+        TabView(selection: $selectedTab) {
+            RutineView(isTabActive: selectedTab == .rutine)
+                .tabItem {
+                    tabIcon("ic_rutin", tab: .rutine)
+                }
+                .tag(MainTab.rutine)
+
+            HomeView()
+                .tabItem {
+                    tabIcon("ic_home", tab: .home)
+                }
+                .tag(MainTab.home)
+
+            MyCatView(isTabActive: selectedTab == .myCat)
+                .tabItem {
+                    tabIcon("ic_mycat", tab: .myCat)
+                }
+                .tag(MainTab.myCat)
         }
-        .background(Color("P050"))
         .alert("목표를 설정해주세요!", isPresented: $showGoalAlert) {
             Button("목표 설정하기") { isGoalSetting = true }
             Button("다음에 하기", role: .cancel) { }
@@ -56,47 +70,17 @@ struct MainTabView: View {
                 shouldOpenRutineTab = false
             }
         }
+        .onChange(of: selectedTab) { _, newValue in
+            if newValue == .rutine && !hasGoal {
+                showGoalAlert = true
+                selectedTab = .home
+            }
+        }
         .onChange(of: shouldOpenRutineTab) { _, newValue in
             if newValue && hasGoal {
                 selectedTab = .rutine
                 shouldOpenRutineTab = false
             }
-        }
-    }
-
-    // MARK: - 하단 탭 바
-
-    private var tabBar: some View {
-        HStack {
-            tabButton(.rutine, icon: "ic_rutin")
-            tabButton(.home, icon: "ic_home")
-            tabButton(.myCat, icon: "ic_mycat")
-        }
-        .padding(.top, 12)
-        .padding(.horizontal, 20)
-        .background(
-            UnevenRoundedRectangle(topLeadingRadius: 20, topTrailingRadius: 20)
-                .fill(Color("W"))
-                .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: -2)
-                .ignoresSafeArea(edges: .bottom)
-        )
-    }
-
-    private func tabButton(_ tab: MainTab, icon: String) -> some View {
-        Button {
-            if tab == .rutine && !hasGoal {
-                showGoalAlert = true
-            } else {
-                selectedTab = tab
-            }
-        } label: {
-            Image(icon)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 32, height: 32)
-                .foregroundColor(selectedTab == tab ? Color("P400") : Color("G200"))
-                .frame(maxWidth: .infinity)
         }
     }
 }
