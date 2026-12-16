@@ -110,16 +110,6 @@ struct ShopView: View {
                 infoRow
                     .padding(.horizontal, 20)
 
-                Button { totalStars += 5 } label: {
-                    Text("+5")
-                        .font(.F_Btnmedium)
-                        .foregroundStyle(Color("W"))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color("P400"))
-                        .clipShape(Capsule())
-                }
-
                 Spacer()
 
                 bottomPanel

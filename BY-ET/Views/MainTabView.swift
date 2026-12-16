@@ -48,7 +48,6 @@ struct MainTabView: View {
                 }
                 .tag(MainTab.myCat)
         }
-        .tint(Color("P400"))
         .alert("목표를 설정해주세요!", isPresented: $showGoalAlert) {
             Button("목표 설정하기") { isGoalSetting = true }
             Button("다음에 하기", role: .cancel) { }

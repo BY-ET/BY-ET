@@ -72,7 +72,7 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 if hasGoal {
                     weeklyGoalCard
-                        .padding(.bottom,20)
+                        .padding(.bottom,17)
                 }
                 starAndTypeRow
                     .padding(.bottom,20)
@@ -83,7 +83,6 @@ struct HomeView: View {
                         .padding(.bottom,14)
                 }
                 progressSection
-                    .padding(.top, 20)
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
