@@ -125,7 +125,7 @@ struct ShopView: View {
                 bottomPanel
             }
             .ignoresSafeArea(edges: .bottom)
-            
+
         }
         .toolbar(.hidden, for: .navigationBar)
         .alert(
@@ -147,6 +147,7 @@ struct ShopView: View {
         }
         .alert("구매를 완료했어요!", isPresented: $showPurchasedAlert) {
             Button("확인", role: .cancel) { }
+                
         } message: {
             Text("보관함에서 구매한 아이템을 마이캣에게 적용해 보세요!")
         }

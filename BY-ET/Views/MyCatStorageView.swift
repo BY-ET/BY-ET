@@ -98,6 +98,7 @@ struct MyCatStorageView: View {
                let str = String(data: data, encoding: .utf8) {
                 foodQuantitiesRaw = str
             }
+            syncWidgetData()
         } else if item.category == .interior {
             appliedInteriorId = appliedInteriorId == item.id ? "" : item.id
         }
